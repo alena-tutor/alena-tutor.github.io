@@ -1315,7 +1315,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     // Returns lessons for students who are NOT in a group (avoids duplicating
     // a child's schedule once they belong to a group with its own groupLessons).
     return data.lessons.filter(l => {
-      if (getGroupForStudent(l.studentId)&&!l.makeupFor) return false;
+      if (getGroupForStudent(l.studentId)&&!l.makeupFor&&!l.standalone) return false;
       return extraFilterFn ? extraFilterFn(l) : true;
     });
   }
@@ -1386,7 +1386,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
       const hadSchedule = !!(st.schedule && st.schedule.length);
       const futureLessons = data.lessons.filter(l =>
-        l.studentId===st.id && !l.makeupFor && l.status==="scheduled" && l.date>=today
+        l.studentId===st.id && !l.makeupFor && !l.standalone && l.status==="scheduled" && l.date>=today
       );
 
       if (hadSchedule || futureLessons.length) {
@@ -1394,7 +1394,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (futureLessons.length) {
           lessonsRemoved += futureLessons.length;
           data.lessons = data.lessons.filter(l =>
-            !(l.studentId===st.id && !l.makeupFor && l.status==="scheduled" && l.date>=today)
+            !(l.studentId===st.id && !l.makeupFor && !l.standalone && l.status==="scheduled" && l.date>=today)
           );
         }
       }
@@ -1418,10 +1418,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return {ym,total:stats.net,subscriptionIncome:stats.dated.filter(r=>r.kind==='subscription').reduce((n,r)=>n+r.amount,0),perLessonIncome:stats.dated.filter(r=>r.kind==='lesson').reduce((n,r)=>n+r.amount,0)};
   }
 
-  function createLesson(studentId,date,time) {
+  function createLesson(studentId,date,time,{standalone=false}={}) {
     const id = data.lessons.length ? Math.max(...data.lessons.map(l=>l.id))+1 : 1;
     const existing = data.lessons.find(l => l.studentId===studentId && l.date===date && l.time===time && l.status!=="cancelled");
-    if (existing) return existing;
+    if (existing) {if(standalone)existing.standalone=true;return existing;}
     const lesson = {
       id,
       studentId,
@@ -1437,6 +1437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       commentHW: "",
       wasMoved: false
     };
+    if(standalone)lesson.standalone=true;
     data.lessons.push(lesson);
     return lesson;
   }
@@ -1470,7 +1471,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const today = todayISO();
     // Determine how far ahead lessons were generated, based on existing future scheduled lessons
     const futureScheduled = data.lessons.filter(l =>
-      l.studentId===studentId && !l.makeupFor && l.status==="scheduled" && l.date>=today
+      l.studentId===studentId && !l.makeupFor && !l.standalone && l.status==="scheduled" && l.date>=today
     );
     let weeksAhead = 4;
     if (futureScheduled.length) {
@@ -1481,7 +1482,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     // Remove future scheduled lessons (keep past/done/cancelled lessons untouched)
     data.lessons = data.lessons.filter(l =>
-      !(l.studentId===studentId && !l.makeupFor && l.status==="scheduled" && l.date>=today)
+      !(l.studentId===studentId && !l.makeupFor && !l.standalone && l.status==="scheduled" && l.date>=today)
     );
 
     student.schedule = newSchedule.length ? newSchedule : null;
@@ -1498,7 +1499,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       alert("Для ученика не задано расписание.");
       return;
     }
-    const lessons = getLessonsByStudent(studentId).filter(l=>!l.makeupFor);
+    const lessons = getLessonsByStudent(studentId).filter(l=>!l.makeupFor&&!l.standalone);
     let start;
     if (lessons.length) {
       const maxDateStr = lessons.reduce((max,l)=> !max || l.date>max ? l.date : max, "");
@@ -2165,7 +2166,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const list=document.createElement("div");
       list.className="calendar-lessons";
       const lessons=data.lessons
-        .filter(l=>l.date===iso && l.status!=="cancelled" && (!getGroupForStudent(l.studentId)||l.makeupFor))
+        .filter(l=>l.date===iso && l.status!=="cancelled" && (!getGroupForStudent(l.studentId)||l.makeupFor||l.standalone))
         .sort((a,b)=>a.time.localeCompare(b.time));
       const grpLessons=data.groupLessons
         .filter(gl=>gl.date===iso)
@@ -2268,7 +2269,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(!student){alert("Ученик не найден.");return;}
     const time=prompt("Время (ЧЧ:ММ)", "18:00");
     if(!time) return;
-    createLesson(student.id,dateStr,time);
+    createLesson(student.id,dateStr,time,{standalone:true});
     save();
   }
 
@@ -2951,7 +2952,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (addedStudent && addedStudent.schedule) {
         const today = todayISO();
         data.lessons = data.lessons.filter(l =>
-          !(l.studentId===sid && !l.makeupFor && l.status==="scheduled" && l.date>=today)
+          !(l.studentId===sid && !l.makeupFor && !l.standalone && l.status==="scheduled" && l.date>=today)
         );
         addedStudent.schedule = null;
       }
@@ -3339,7 +3340,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if(!date) return;
         const time=prompt("Время (ЧЧ:ММ)", "18:00");
         if(!time) return;
-        createLesson(studentId,date,time);
+        createLesson(studentId,date,time,{standalone:true});
         save();
       };
 
@@ -3857,7 +3858,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(!newDate||!inDate.checkValidity()||!inTime.checkValidity()||(!newTime&&(l.time||newDate!==l.date))){alert('Укажите корректную дату и время.');return false;}
       if(data.lessons.some(other=>other.id!==l.id&&other.studentId===l.studentId&&other.date===newDate&&other.time===newTime&&other.status!=='cancelled')){alert('На эту дату и время уже есть занятие этого ученика.');return false;}
       if(l.makeupFor&&l.status==='scheduled'&&(newDate!==l.date||newTime!==l.time)){const error=makeupSlotError(makeupSource(l),newDate,newTime,Number(l.durationMinutes)||60,l.id);if(error){alert(error);return false;}}
-      const oldTime=l.time,oldDay=groupDay(l.date);const future=selScope.value==='future'?data.lessons.filter(other=>other.id!==l.id&&!other.makeupFor&&other.studentId===l.studentId&&other.status==='scheduled'&&other.time===oldTime&&groupDay(other.date)===oldDay&&other.date>=financeToday()):[];
+      const oldTime=l.time,oldDay=groupDay(l.date);const future=selScope.value==='future'?data.lessons.filter(other=>other.id!==l.id&&!other.makeupFor&&!other.standalone&&other.studentId===l.studentId&&other.status==='scheduled'&&other.time===oldTime&&groupDay(other.date)===oldDay&&other.date>=financeToday()):[];
       if(future.some(other=>data.lessons.some(x=>x.id!==other.id&&x.studentId===l.studentId&&(x.id===l.id?newDate:x.date)===other.date&&(x.id===l.id||future.includes(x)?newTime:x.time)===newTime&&x.status!=='cancelled'))){alert('Изменение времени создаст два занятия в один час. Измени только этот урок.');return false;}
       const changed=l.date!==newDate||l.time!==newTime;future.forEach(other=>other.time=newTime);l.date=newDate;l.time=newTime;if(changed)l.wasMoved=true;return true;
     }
