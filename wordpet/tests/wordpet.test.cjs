@@ -10,6 +10,8 @@ const core=require('../src/Core.js');
 const seed=require('./fixtures/seed.cjs');
 const source=JSON.parse(fs.readFileSync(root+'/tests/fixtures/source.json','utf8'));
 const examples=JSON.parse(fs.readFileSync(root+'/src/examples.json','utf8'));
+const petMoodSource=JSON.parse(fs.readFileSync(root+'/src/pet-moods.json','utf8'));
+const petArtLibrary=Object.fromEntries(['fox','cat','dog','dragon','pig'].map(id=>[id,{calm:'data:image/jpeg;base64,'+fs.readFileSync(root+'/src/'+id+'-room.base64','utf8').trim(),sad:'data:image/jpeg;base64,'+petMoodSource[id].sad,happy:'data:image/jpeg;base64,'+petMoodSource[id].happy}]));
 const keys={teacher:'a'.repeat(64),learner_b:'b'.repeat(64),learner_a:'c'.repeat(64),empty_learner:'d'.repeat(64)};
 function backend(){
  const data=new Map(),files=new Map(),properties=new Map();
@@ -33,7 +35,7 @@ function backend(){
   ScriptApp:{getService:()=>({getUrl:()=> 'https://script.google.com/macros/s/TEST/exec'}),getProjectTriggers:()=>[{getHandlerFunction:()=> 'syncScheduled_'}]},
   HtmlService:{createHtmlOutput:()=>({setTitle(){return this;},addMetaTag(){return this;}})}
  });
- vm.runInContext(fs.readFileSync(root+'/src/Core.js','utf8')+'\n'+fs.readFileSync(root+'/src/Server.js','utf8')+'\n'+fs.readFileSync(root+'/src/Archive.js','utf8')+'\n'+fs.readFileSync(root+'/src/Speech.js','utf8')+'\nconst WORD_EXAMPLES_='+JSON.stringify(examples)+';',context);
+ vm.runInContext(fs.readFileSync(root+'/src/Core.js','utf8')+'\n'+fs.readFileSync(root+'/src/Server.js','utf8')+'\n'+fs.readFileSync(root+'/src/Archive.js','utf8')+'\n'+fs.readFileSync(root+'/src/Speech.js','utf8')+'\nconst PET_ART_LIBRARY_='+JSON.stringify(petArtLibrary)+';\nconst WORD_EXAMPLES_='+JSON.stringify(examples)+';',context);
  const schema=JSON.parse(vm.runInContext('JSON.stringify(SCHEMA)',context));
  Object.entries(schema).forEach(([name,headers])=>data.set(name,[headers]));
  const insert=(name,obj)=>data.get(name).push(schema[name].map(k=>obj[k]??''));
@@ -161,7 +163,7 @@ test('production HTML and Apps Script compile without demo data',()=>{
  const html=fs.readFileSync(root+'/output/App.html','utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,1);new vm.Script(scripts[0][1]);
  const code=fs.readFileSync(root+'/output/Code.gs','utf8');new vm.Script(code);
  assert.equal(code.includes('const DemoStore'),false);assert.equal(code.includes('demo-teacher'),false);
- assert.match(code,/version: '1.10.0'/);
+ assert.match(code,/version: '1.10.1'/);
  assert.match(code,/archiveScheduled_/);
 });
 
@@ -307,10 +309,11 @@ function petUi(){
  const elements=new Map();
  const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',addEventListener(name,handler){this[name]=handler;},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
  const context=vm.createContext({console,Date,JSON,Math,Error,Set,Map,Array,String,Number,Boolean,Object,RegExp,Intl,URLSearchParams,
-  window:{google:{script:{run:{}}},addEventListener(){}},document:{getElementById:element,querySelector:selector=>selector==='input[name="petSpecies"]:checked'?{value:'dog'}:null,querySelectorAll:()=>[]},setTimeout(){}});
+  window:{google:{script:{run:{}}},addEventListener(){}},document:{getElementById:element,querySelector:selector=>selector==='input[name="petSpecies"]:checked'?{value:'dog'}:null,querySelectorAll:()=>[]},setTimeout(){},clearTimeout(){}});
  const html=fs.readFileSync(root+'/output/App.html','utf8');
  const code=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\nboot\(\);\s*$/,'');
  vm.runInContext(code,context);
+ vm.runInContext('Object.assign(PET_ART,'+JSON.stringify(Object.fromEntries(Object.entries(petArtLibrary).map(([id,a])=>[id,a.calm])))+');Object.assign(PET_MOODS,'+JSON.stringify(petArtLibrary)+');',context);
  vm.runInContext("state.data={pet:{species:'cat',name:'<Луна>',xp:75,coins:10,rations:2}};render=()=>{};toast=(message)=>{globalThis.lastToast=message;};",context);
  return {context,elements,element};
 }
@@ -631,7 +634,7 @@ test('all five pets have three distinct embedded mood portraits and accessible m
  const images=[];
  for(const species of ['fox','cat','dog','dragon','pig']){
   for(const [mood,food,clean,label] of [['sad',25,100,'Грустит'],['calm',65,75,'Спокоен'],['happy',90,100,'Радуется']]){
-   const data=b.api('learner_b','bootstrap');data.pet={...data.pet,species,food,clean};
+   const data=b.api('learner_b','bootstrap');data.pet={...data.pet,species,food,clean,art:petArtLibrary[species]};
    vm.runInContext('state.data='+JSON.stringify(data),u.context);
    const html=vm.runInContext('homePage()',u.context),src=vm.runInContext('petImage('+JSON.stringify(species)+','+JSON.stringify(mood)+')',u.context);
    assert.ok(html.includes('data-mood="'+mood+'"'));assert.ok(html.includes('role="status"><strong>'+label));assert.ok(html.includes(src));
@@ -640,4 +643,65 @@ test('all five pets have three distinct embedded mood portraits and accessible m
  }
  assert.equal(new Set(images).size,15);
  u.context.openPetPicker();assert.ok(u.element('dialogs').innerHTML.includes('value="pig"'));assert.ok(u.element('dialogs').innerHTML.includes('Поросёнок'));
+});
+
+
+test('student dashboard opens while the shared write lock is busy and does not persist daily decay',()=>{
+ const b=backend(),pet=b.data.get('Питомцы').find(r=>r[0]==='learner_b');pet[8]='2026-10-14';
+ const before=JSON.stringify([...b.data]);let lockCalls=0;
+ b.context.LockService.getScriptLock=()=>({tryLock:()=>{lockCalls++;return false;},releaseLock(){}});
+ const dashboard=b.api('learner_b','bootstrap');
+ assert.equal(dashboard.pet.food,49);assert.equal(dashboard.pet.clean,63);assert.equal(lockCalls,0);
+ assert.equal(JSON.stringify([...b.data]),before,'opening the profile never writes outside a lock');
+ assert.throws(()=>b.api('learner_b','care',{kind:'feed'}),/Сохранение/);assert.equal(lockCalls,1);
+ b.context.LockService.getScriptLock=()=>({tryLock:()=>true,releaseLock(){}});
+ const care=b.api('learner_b','care',{kind:'feed'});assert.equal(care.food,79);assert.equal(care.clean,63);
+ assert.equal(b.api('learner_b','bootstrap').pet.food,79,'daily decay is applied once when a write eventually saves it');
+});
+test('initial document contains one portrait and remains under 180 KB without another hosting service',()=>{
+ const html=fs.readFileSync(root+'/output/App.html','utf8'),code=fs.readFileSync(root+'/output/Code.gs','utf8');
+ assert.ok(Buffer.byteLength(html)<180000);assert.equal((html.match(/data:image\/jpeg;base64,\//g)||[]).length,1);
+ assert.ok(!html.includes(petArtLibrary.pig.happy));assert.ok(code.includes(petArtLibrary.pig.happy));
+ assert.equal(html.includes('https://alena-tutor.github.io/wordpet/assets/'),false);
+});
+test('profile and species changes send only current pet art; regular answers do not resend it',()=>{
+ const b=backend(),profile=b.api('learner_b','bootstrap');
+ assert.deepEqual(Object.keys(profile.pet.art).sort(),['calm','happy','sad']);assert.equal(profile.pet.art.happy,petArtLibrary.fox.happy);
+ const choices=b.api('learner_b','petChoices');assert.deepEqual(Object.keys(choices.images).sort(),['cat','dog','dragon','fox','pig']);assert.equal(choices.images.pig,petArtLibrary.pig.calm);
+ assert.deepEqual(Object.keys(choices),['images']);assert.throws(()=>b.api('invalid-key','petChoices'),/личную ссылку/);
+ const selected=b.api('learner_b','savePet',{species:'pig'});assert.equal(selected.art.sad,petArtLibrary.pig.sad);
+ const session=b.api('learner_b','start'),t=b.tasks(session.id)[0];const answer=b.api('learner_b','answer',{sessionId:session.id,taskId:t.id,unknown:true});
+ assert.equal(Object.hasOwn(answer.pet,'art'),false);
+});
+test('pet choices load on demand once and failed picture loading leaves the profile unchanged',async()=>{
+ const u=petUi();vm.runInContext("for(const key of Object.keys(PET_ART))if(key!=='fox')delete PET_ART[key];",u.context);
+ let calls=0;u.context.pictures=Object.fromEntries(Object.entries(petArtLibrary).map(([id,a])=>[id,a.calm]));
+ u.context.loadChoices=async()=>{calls++;return {images:u.context.pictures};};
+ vm.runInContext('rpc=()=>loadChoices();',u.context);await u.context.openPetPicker();
+ assert.equal(calls,1);assert.match(u.element('dialogs').innerHTML,/value="pig"/);await u.context.openPetPicker();assert.equal(calls,1);
+ vm.runInContext("delete PET_ART.pig;rpc=async()=>({images:{pig:'https://untrusted.test/image.jpg'}});",u.context);
+ await u.context.openPetPicker();assert.equal(vm.runInContext('state.data.pet.species',u.context),'cat');assert.equal(u.element('dialogs').innerHTML,'');assert.match(u.context.lastToast,/Не удалось загрузить/);
+});
+test('bootstrap timeout exposes a retry without accepting a late profile or retrying a write',async()=>{
+ const u=petUi(),timers=[];let success,request;
+ u.context.setTimeout=(fn,ms)=>{const entry={fn,ms,cleared:false};timers.push(entry);return entry;};u.context.clearTimeout=t=>{t.cleared=true;};
+ const runner={withSuccessHandler(fn){success=fn;return this;},withFailureHandler(){return this;},api(value){request=value;}};
+ u.context.google={script:{run:runner}};
+ const result=vm.runInContext("rpc('bootstrap')",u.context).then(()=> 'resolved',e=>e.message);
+ assert.equal(timers.at(-1).ms,30000);timers.at(-1).fn();assert.match(await result,/Google отвечает слишком долго/);
+ success({role:'student',name:'late'});assert.match(await result,/Google отвечает слишком долго/);
+ assert.equal(request.action,'bootstrap');assert.equal(timers.length,1);
+ const write=vm.runInContext("rpc('care',{kind:'feed'})",u.context);assert.equal(timers.length,1,'no timeout-triggered automatic retry of mutations');success({food:95});assert.equal((await write).food,95);
+ u.context.renderLogin('Google отвечает слишком долго.','a'.repeat(64));assert.match(u.element('root').innerHTML,/Повторить вход/);assert.match(u.element('root').innerHTML,/role="alert"/);
+});
+test('personal link lookup has a deadline, uses the link ahead of saved credentials, and installs one clock',async()=>{
+ const u=petUi(),timers=[];let locationCallback;
+ u.context.setTimeout=(fn,ms)=>{const item={fn,ms};timers.push(item);return item;};u.context.clearTimeout=()=>{};
+ u.context.google={script:{url:{getLocation:fn=>{locationCallback=fn;}}}};
+ const timeout=vm.runInContext("launchKey('previous-key')",u.context).then(()=> 'resolved',e=>e.message);
+ assert.equal(timers.at(-1).ms,12000);timers.at(-1).fn();assert.match(await timeout,/Не удалось прочитать личную ссылку/);
+ locationCallback({hash:'key=late-key'});assert.match(await timeout,/Не удалось прочитать/);
+ const active=vm.runInContext("launchKey('previous-key')",u.context);locationCallback({hash:'key=correct-key'});assert.equal(await active,'correct-key');
+ let intervals=0;u.context.document.addEventListener=()=>{};u.context.setInterval=()=>{intervals++;};
+ vm.runInContext('installPracticeClock();installPracticeClock();',u.context);assert.equal(intervals,1);
 });

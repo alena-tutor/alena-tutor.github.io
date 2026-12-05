@@ -1,6 +1,6 @@
 /* Google Apps Script backend. All helpers ending in _ are private to script.run. */
 const APP_CONFIG = {
-  title: 'WordPet', databaseId: '__DATABASE_ID__', timezone: 'Asia/Irkutsk', webAppUrl: '', version: '1.10.0',
+  title: 'WordPet', databaseId: '__DATABASE_ID__', timezone: 'Asia/Irkutsk', webAppUrl: '', version: '1.10.1',
   sourceSheet: 'Глоссарий'
 };
 const SCHEMA = {
@@ -46,9 +46,10 @@ function sheet_(name) {
 function rows_(name) {
   if (Object.prototype.hasOwnProperty.call(ROW_CACHE_,name)) return ROW_CACHE_[name];
   const sheet = sheet_(name);
-  if (sheet.getLastRow() < 2) return ROW_CACHE_[name] = [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return ROW_CACHE_[name] = [];
   const keys = SCHEMA[name];
-  const values = sheet.getRange(2,1,sheet.getLastRow()-1,keys.length).getValues();
+  const values = sheet.getRange(2,1,lastRow-1,keys.length).getValues();
   return ROW_CACHE_[name] = values.map((row,i) => {
     const out = { _row: i + 2 };
     const calendar = ['addedOn','lessonOn','hardOn','nextReview','lastDecay','lastRewardDay','lastBonusDay','day'];
@@ -164,14 +165,15 @@ function api(request) {
   const data = request.data || {};
   // Never dispatch arbitrary function names from user input.
   const methods = access.role === 'teacher' ? {
-    bootstrap:() => teacherDashboard_(), speech:() => speech_('',data,true), sync:() => withLock_(syncGlossaries_),
+    bootstrap:() => teacherDashboard_(), petChoices:() => petChoices_(), speech:() => speech_('',data,true), sync:() => withLock_(syncGlossaries_),
     addWord:() => withLock_(() => teacherWord_(data)),
     markHard:() => withLock_(() => teacherHard_(data)),
     review:() => withLock_(() => review_(data)), audio:() => audio_(data),
     rotateKey:() => withLock_(() => rotateKey_(data)),
     archiveStatus:() => archiveStatus_(), archiveHistory:() => withLock_(archiveScheduled_)
   } : {
-    bootstrap:() => withLock_(() => studentDashboard_(access.personId)),
+    bootstrap:() => studentDashboard_(access.personId),
+    petChoices:() => petChoices_(),
     speech:() => speech_(access.personId,data,false),
     start:() => withLock_(() => start_(access.personId,data)),
     answer:() => withLock_(() => answer_(access.personId,data)),
@@ -202,19 +204,27 @@ function sessionStudyWords_(payload,studentId) {
   });
 }
 function progress_(studentId) { return rows_('Прогресс').filter(p => p.studentId === studentId); }
-function pet_(studentId) {
-  const p = rows_('Питомцы').find(p => p.studentId === studentId);
+function pet_(studentId,persist=true) {
+  const stored = rows_('Питомцы').find(p => p.studentId === studentId);
+  const p = stored && (persist ? stored : {...stored});
   if (!p) throw Error('Питомец ещё не создан. Преподавателю нужно запустить setupWordPet.');
   const days = Math.max(0,Math.floor((WordPetCore.dateValue(today_()) - WordPetCore.dateValue(p.lastDecay)) / 86400000));
   if (days) {
     p.food = Math.max(25, Number(p.food) - Math.min(days,7) * 8);
     p.clean = Math.max(25, Number(p.clean) - Math.min(days,7) * 6);
-    p.lastDecay = today_(); put_('Питомцы',p);
+    p.lastDecay = today_(); if(persist) put_('Питомцы',p);
   }
   return p;
 }
-function publicPet_(p) {
-  return {name:p.name,species:p.species,xp:Number(p.xp),level:Math.floor(Number(p.xp)/100)+1,food:Number(p.food),clean:Number(p.clean),coins:Number(p.coins),rations:Number(p.rations),accessory:p.accessory,mood:WordPetCore.petMood(p)};
+function petArtwork_(species) {
+  const id = WordPetCore.petSpecies.find(s => s.id === species)?.id || 'fox';
+  return PET_ART_LIBRARY_[id];
+}
+function petChoices_() {
+  return {images:Object.fromEntries(WordPetCore.petSpecies.map(p=>[p.id,petArtwork_(p.id).calm]))};
+}
+function publicPet_(p,includeArt=false) {
+  return {name:p.name,species:p.species,xp:Number(p.xp),level:Math.floor(Number(p.xp)/100)+1,food:Number(p.food),clean:Number(p.clean),coins:Number(p.coins),rations:Number(p.rations),accessory:p.accessory,mood:WordPetCore.petMood(p),...(includeArt?{art:petArtwork_(p.species)}:{})};
 }
 function studentDashboard_(studentId) {
   const student = rows_('Ученики').find(s => s.id === studentId);
@@ -225,7 +235,7 @@ function studentDashboard_(studentId) {
   const seen = new Set(progress.map(p => p.wordId));
   const byCategory = {hard:0,recent:0,review:0};
   words.forEach(w => byCategory[WordPetCore.category(w,progress,today)]++);
-  return {role:'student',name:student.name,studentId,today,pet:publicPet_(pet_(studentId)),
+  return {role:'student',name:student.name,studentId,today,pet:publicPet_(pet_(studentId,false),true),
     words:words.map(w => ({id:w.id,english:w.english,russian:w.russian,...exampleContext_(w),topic:w.topic,category:WordPetCore.category(w,progress,today),mastered:WordPetCore.mastered(w,progress)})),
     doneToday:sessions.some(s => s.day === today && s.mode === 'daily' && s.status === 'completed'),
     counts:byCategory,stats:{total:words.length,seen:seen.size,mastered:words.filter(w => WordPetCore.mastered(w,progress)).length,
@@ -354,7 +364,7 @@ function savePet_(studentId,data) {
   const pet = pet_(studentId);
   if (name !== null) pet.name = name;
   if (data.species !== undefined) pet.species = data.species;
-  put_('Питомцы',pet); return publicPet_(pet);
+  put_('Питомцы',pet); return publicPet_(pet,true);
 }
 // Cumulative per-visit checkpoints make retries and late RPCs idempotent.
 // A server wall-clock cap prevents two tabs from doubling recorded time.
@@ -473,5 +483,6 @@ function rotateKey_(data) {
   a.token = token_(); put_('Доступ',a); refreshLinks_();
   return {ok:true,link:rows_('Доступ').find(r=>r.personId===a.personId).link};
 }
+
 
 

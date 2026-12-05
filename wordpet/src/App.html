@@ -29,10 +29,15 @@ const FOX_ART = PET_ART.fox;
 const PET_MOODS = /*__PET_MOODS__*/;
 function petType(species){return WordPetCore.petSpecies.find(p=>p.id===species)||WordPetCore.petSpecies[0];}
 function petImage(species,mood='calm'){const id=petType(species).id;return PET_MOODS[id]?.[mood]||PET_ART[id]||FOX_ART;}
+function rememberPetArt(pet){
+  if(!pet?.art || !WordPetCore.petSpecies.some(p=>p.id===pet.species))return;
+  const valid=value=>typeof value==='string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value) && value.length<250000;
+  if(['sad','calm','happy'].every(m=>valid(pet.art[m]))){PET_MOODS[pet.species]={...pet.art};PET_ART[pet.species]=pet.art.calm;}
+}
 const IS_GOOGLE = Boolean(window.google?.script?.run);
 const state = {key:'',data:null,page:'home',filter:'all',search:'',session:null,feedback:null,teacherTab:'students',studentId:null,reportDays:'7',busy:false,assembly:[]};
 const practiceClock=WordPetActivity.create({now:()=>globalThis.performance?.now?.() ?? Date.now()});
-let clockSession='',clockVisit='',clockSent=-1,clockSending=false,pageFocused=true;
+let clockSession='',clockVisit='',clockSent=-1,clockSending=false,pageFocused=true,practiceClockInstalled=false;
 function syncPracticeClock(){
   const eligible=state.data?.role==='student' && state.session?.status==='active' && ['study','lesson'].includes(state.page);
   if(eligible && clockSession!==state.session.id){
@@ -49,6 +54,7 @@ async function flushPracticeTime(){
   try{const result=await rpc('activity',sample);if(result.saved && sample.visitId===clockVisit)clockSent=Math.max(clockSent,sample.totalSeconds);}catch{}finally{clockSending=false;}
 }
 function installPracticeClock(){
+  if(practiceClockInstalled)return;practiceClockInstalled=true;
   ['pointerdown','keydown','input','scroll'].forEach(name=>document.addEventListener(name,()=>practiceClock.interact(),{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{syncPracticeClock();void flushPracticeTime();});
   window.addEventListener('blur',()=>{pageFocused=false;syncPracticeClock();void flushPracticeTime();});
@@ -84,7 +90,12 @@ const date = value => value ? new Intl.DateTimeFormat('ru-RU',{day:'numeric',mon
 const catName = cat => ({hard:'Трудное слово',recent:'С последнего урока',review:'Повторение'})[cat];
 function rpc(action,data={}) {
   if (!IS_GOOGLE) return Promise.resolve().then(()=>DemoStore.request(state.key,action,data));
-  return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(Error(e.message || 'Не удалось связаться с Google. Попробуй ещё раз.'))).api({key:state.key,action,data}));
+  return new Promise((resolve,reject)=>{
+    const timer=action==='bootstrap'?setTimeout(()=>reject(Error('Google отвечает слишком долго. Нажми «Повторить вход» или попробуй открыть ссылку ещё раз.')),30000):null;
+    const finish=handler=>value=>{if(timer!==null)clearTimeout(timer);handler(value);};
+    try{google.script.run.withSuccessHandler(finish(resolve)).withFailureHandler(finish(e=>reject(Error(e.message || 'Не удалось связаться с Google. Попробуй ещё раз.')))).api({key:state.key,action,data});}
+    catch(e){if(timer!==null)clearTimeout(timer);reject(e);}
+  });
 }
 function toast(message,error=false) {
   const el = document.createElement('div'); el.className='toast'+(error?' error':''); el.textContent=message;
@@ -102,6 +113,7 @@ function nav() {
   return `<nav class="nav" aria-label="Разделы">${[['home','home','Дом'],['words','book','Слова'],['progress','chart','Прогресс']].map(([page,ico,label])=>`<button data-page="${page}" class="${state.page===page?'active':''}" ${state.page===page?'aria-current="page"':''}>${icon(ico)}${label}</button>`).join('')}</nav>`;
 }
 function render() {
+  rememberPetArt(state.data?.pet);
   syncPracticeClock();
   document.body.classList.toggle('teacher-page',state.data?.role==='teacher');
   if (!state.data) { renderLogin(); return; }
@@ -114,6 +126,7 @@ function render() {
   void flushPracticeTime();
 }
 function homePage() {
+  rememberPetArt(state.data?.pet);
   const d=state.data,p=d.pet,mood=WordPetCore.petMood(p);
   const done=d.doneToday;
   return `<section class="hero-heading"><div class="label">${esc(date(d.today))} · твоё пространство</div><h1 style="margin-top:8px">Привет, ${esc(d.name)}!</h1><p class="muted">${done?'Сегодняшняя тренировка пройдена. Можно позаниматься ещё — набор слов обновится.':'Твой питомец ждёт. Давай вспомним несколько слов?'}</p></section>
@@ -283,7 +296,18 @@ async function openAudioPreferences(){
   };
   document.getElementById('audioForm').onsubmit=e=>{e.preventDefault();const rate=document.getElementById('audioRate').value;stopPronunciation();pronunciation.updatePreferences({rate});closeDialog();toast('Скорость озвучки сохранена.');};
 }
-function openPetPicker() {
+async function openPetPicker(){
+  if(WordPetCore.petSpecies.every(p=>PET_ART[p.id]))return renderPetPicker();
+  return busy(async()=>{
+    dialog('<div class="loading"><div class="spinner"></div>Загружаем питомцев…</div>',true);
+    try{
+      const response=await rpc('petChoices');
+      if(!WordPetCore.petSpecies.every(p=>typeof response?.images?.[p.id]==='string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(response.images[p.id]) && response.images[p.id].length<250000))throw Error('Не удалось загрузить питомцев. Попробуй ещё раз.');
+      Object.assign(PET_ART,response.images);renderPetPicker();
+    }catch(e){closeDialog();throw e;}
+  });
+}
+function renderPetPicker() {
   const current=state.data.pet;
   dialog(`<h2>Кто будет учиться с тобой?</h2><p class="subtitle">Выбери напарника и придумай ему имя. Можно менять питомца — опыт, монеты, корм и мячик сохранятся.</p><form id="petForm"><fieldset class="pet-choices"><legend class="visually-hidden">Выбери питомца</legend>${WordPetCore.petSpecies.map(p=>`<label class="pet-option"><input type="radio" name="petSpecies" value="${p.id}" ${petType(current.species).id===p.id?'checked':''} required><img src="${petImage(p.id)}" alt=""><span class="pet-option-copy"><strong>${esc(p.label)}</strong><span>${esc(p.description)}</span></span></label>`).join('')}</fieldset><label class="field-label">Имя питомца<input class="field" id="chosenPetName" minlength="2" maxlength="20" value="${esc(current.name)}" required autocomplete="off"></label><button class="button full" type="submit" style="margin-top:18px">Сохранить питомца ${icon('paw')}</button><p class="footer-note">Выбор сохранится в твоём профиле.</p></form>`,true);
   document.getElementById('petForm').onsubmit=e=>{e.preventDefault();busy(async()=>{
@@ -321,23 +345,32 @@ function dialog(html,wide=false){document.getElementById('dialogs').innerHTML=`<
 function closeDialog(){document.getElementById('dialogs').replaceChildren();}
 async function copyText(text){if(!text){toast('Сначала опубликуй приложение и обнови ссылки.',true);return;}try{await navigator.clipboard.writeText(text);toast('Скопировано.');}catch{dialog(`<h3>Скопируй ссылку</h3><textarea class="field" readonly style="margin-top:15px">${esc(text)}</textarea>`);document.querySelector('.dialog textarea').select();}}
 async function reload(){state.data=await rpc('bootstrap');}
-function renderLogin(){
-  document.getElementById('root').innerHTML=`<main class="app"><section class="login"><div class="brand" style="margin-bottom:24px"><span class="brand-mark">${icon('paw')}</span>WordPet</div><div class="pet-room"><img src="${FOX_ART}" alt="Лисёнок ждёт в своей комнате"></div><h1>Твой питомец.<br>Твои новые слова.</h1><p class="muted">Открой личную ссылку от преподавателя или вставь код доступа.</p><form id="loginForm"><label class="visually-hidden" for="accessKey">Код доступа</label><input class="field" id="accessKey" type="password" autocomplete="off" placeholder="Личный код доступа" required><button class="button full" type="submit">Войти ${icon('arrow')}</button></form><p class="footer-note">Каждый ученик видит только свои слова и результаты.</p></section></main>`;
+function renderLogin(error='',retryKey=''){
+  document.getElementById('root').innerHTML=`<main class="app"><section class="login"><div class="brand" style="margin-bottom:24px"><span class="brand-mark">${icon('paw')}</span>WordPet</div><div class="pet-room"><img src="${FOX_ART}" alt="Лисёнок ждёт в своей комнате"></div><h1>Твой питомец.<br>Твои новые слова.</h1><p class="muted">Открой личную ссылку от преподавателя или вставь код доступа.</p>${error?`<div class="feedback wrong" role="alert" style="margin:16px 0"><p>${esc(error)}</p><button class="button secondary full" id="retryConnection" style="margin-top:12px">Повторить вход</button></div>`:''}<form id="loginForm"><label class="visually-hidden" for="accessKey">Код доступа</label><input class="field" id="accessKey" type="password" autocomplete="off" placeholder="Личный код доступа" required><button class="button full" type="submit">Войти ${icon('arrow')}</button></form><p class="footer-note">Каждый ученик видит только свои слова и результаты.</p></section></main>`;
+  document.getElementById('retryConnection')?.addEventListener('click',()=>retryKey?connect(retryKey):boot());
   document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();connect(document.getElementById('accessKey').value.trim());};
 
 }
-async function connect(key){return busy(async()=>{if(state.key!==key){pronunciation.clear();state.session=null;state.feedback=null;}state.key=key;try{await reload();}catch(e){state.data=null;renderLogin();throw e;}try{localStorage.setItem('wordpet-key',key);}catch{}state.page='home';render();});}
+async function connect(key){return busy(async()=>{if(state.key!==key){pronunciation.clear();state.session=null;state.feedback=null;}state.key=key;try{await reload();}catch(e){state.data=null;renderLogin(e.message,key);throw e;}try{localStorage.setItem('wordpet-key',key);}catch{}state.page='home';render();});}
 function logout(){practiceClock.setActive(false);void flushPracticeTime();practiceClock.stop();clockSession='';clockVisit='';clockSent=-1;pronunciation.clear();stopPronunciation();state.assembly=[];state.data=null;state.key='';state.session=null;state.feedback=null;try{localStorage.removeItem('wordpet-key');}catch{}renderLogin();}
 
+function launchKey(saved){
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Не удалось прочитать личную ссылку. Нажми «Повторить вход» или введи свой код доступа.')),12000);
+    try{google.script.url.getLocation(location=>{clearTimeout(timer);resolve(new URLSearchParams(location.hash||'').get('key')||saved);});}
+    catch(e){clearTimeout(timer);reject(Error('Не удалось прочитать личную ссылку. Попробуй открыть её ещё раз.'));}
+  });
+}
 async function boot(){
   installPracticeClock();
   if(!IS_GOOGLE){document.getElementById('demoBanner').classList.remove('hidden');document.getElementById('demoSwitch').onclick=chooseDemo;}
   let saved='';try{saved=localStorage.getItem('wordpet-key')||'';}catch{}
-  if(IS_GOOGLE){google.script.url.getLocation(location=>{const params=new URLSearchParams(location.hash||'');const key=params.get('key')||saved;if(key&&!key.startsWith('demo-'))connect(key);else renderLogin();});}
+  if(IS_GOOGLE){try{const key=await launchKey(saved);if(key&&!key.startsWith('demo-'))await connect(key);else renderLogin();}catch(e){renderLogin(e.message);}}
   else {const key=new URLSearchParams(window.location.hash.slice(1)).get('key')||saved;if(key.startsWith('demo-'))connect(key);else {renderLogin();chooseDemo();}}
 }
 boot();
 </script>
 </body></html>
+
 
 
