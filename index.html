@@ -5742,7 +5742,7 @@ const teacherCloud = (() => {
       const {data:rows,error} = await client.rpc('teacher_desk_save', {p_data:sending,p_revision:revision});
       if (error) throw error;
       if (!rows?.[0]) throw new Error('Сохранение не подтверждено сервером.');
-      revision = Number(rows[0].revision); empty = false;
+      revision = Number(rows[0].revision); empty = false; status.title = '';
       dirty = localGeneration !== generation;
       cache(); paint(dirty ? 'Есть записи для отправки' : 'Облако · сохранено');
     } catch (error) {
@@ -5753,6 +5753,8 @@ const teacherCloud = (() => {
     if (dirty && !blocked && localGeneration !== generation) timer = setTimeout(flush,600);
   }
   async function poll(force = false) {
+    // An explicit retry sends saved local data without replacing the open form.
+    if (force && dirty) {await flush(); return;}
     if (document.querySelector('.bil-inline-dialog,.group-lesson-editor,.group-editor,.finance-editor,.lesson-plan-editor')) return;
     if (!ready || !user || busy || blocked) return;
     if (dirty) { await flush(); return; }
@@ -5777,7 +5779,7 @@ const teacherCloud = (() => {
     close(); dialog = document.createElement('dialog'); dialog.className = 'teacher-cloud-dialog';
     const box = deskEl('div',''); box.append(deskEl('h2','','Облачное хранение'));
     const info = deskEl('p','tiny', user ? 'Записи доступны после входа в твой кабинет. '+message : 'Войди, чтобы хранить уроки в облаке и получать изменения из чата. Без входа кабинет сохраняет записи только в этом браузере.'); box.append(info);
-    const error = deskEl('p','tiny',errorText); error.setAttribute('role','alert'); box.append(error);
+    const error = deskEl('p','tiny',errorText || (ready && dirty && !blocked ? status.title : '')); error.setAttribute('role','alert'); box.append(error);
     if (!user || !ready && !empty) {
       const form = deskEl('form');
       const email = deskEl('input','form-input'), password = deskEl('input','form-input');
