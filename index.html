@@ -985,6 +985,7 @@
 .prepayment-preview{display:grid;gap:8px;margin:12px 0}
 .prepayment-line{display:grid;gap:3px;background:var(--bg);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
 @media(max-width:600px){.lesson-prepayment-editor .form-input,.lesson-prepayment-editor .form-select{min-width:0;max-width:100%;box-sizing:border-box}}
+.cancellation-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.cancellation-summary strong{font-size:1.75rem;color:var(--accent,#b66b4b)}.cancellation-summary .form-section{margin:0}.cancellation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cancellation-fields .group-field:last-child{grid-column:1/-1}.cancellation-fields[hidden],[hidden]{display:none!important}.cancellation-editor .tiny,.cancellation-info .tiny,.cancellation-home .tiny,.cancellation-row .tiny{font-size:.875rem}.cancellation-list{display:grid;gap:12px}.cancellation-row .btn-chip,.cancellation-row .btn-main{margin:4px}.cancellation-info{border-left:3px solid var(--accent,#b66b4b)}.cancellation-editor .form-label,.cancellation-fields .form-label{font-size:.875rem}@media(max-width:600px){.cancellation-fields{grid-template-columns:1fr}.cancellation-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
 #teacher-cloud-status {width:100%;margin:16px 0 8px;text-align:left;white-space:normal;background:#594439;color:#fff5ed;border-color:#796051;min-height:44px;}
@@ -1061,6 +1062,7 @@
         <span>Абонементы</span>
       </button>
       <button class="nav-btn" data-view="finance" aria-label="Финансы"><span class="icon" aria-hidden="true">₽</span><span>Финансы</span></button>
+      <button class="nav-btn" data-view="cancellations"><span class="icon" aria-hidden="true">↶</span><span>Отмены и пропуски</span></button>
       <button class="nav-btn" data-view="journal">
         <span class="icon">📒</span>
         <span>Журнал</span>
@@ -2055,6 +2057,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function setLessonStatus(id,status){
     const l=data.lessons.find(x=>x.id===id);
     if(!l) return;
+    if(status==="cancelled"){cancellationDialog(l);return;}
     if(status==="done"&&!makeupCanComplete(l))return;
     l.status=status;
     save();
@@ -2257,7 +2260,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function calendarMoveDialog(lesson,newDate,group=false){
     const entity=group?getGroup(lesson.groupId):getStudent(lesson.studentId),form=deskEl('div','form-section group-editor'),date=groupField('Новая дата занятия','date',newDate),weekday=groupDay(newDate),slot=(entity?.schedule||[]).find(x=>x.dayKey===weekday),time=groupField('Новое время занятия','time',slot?.time||lesson.time||'');
     form.append(deskEl('div','tiny',`Было: ${lesson.date} · ${lesson.time||'время не указано'}. Изменится только это занятие.`),date.wrap,time.wrap);const error=deskEl('div','tiny');error.setAttribute('role','alert');form.append(error);
-    form.append(deskButton('Сохранить перенос',()=>{if(!date.input.value||!date.input.checkValidity()||!time.input.value||!time.input.checkValidity()){error.textContent='Укажи новую дату и время занятия.';return;}const items=group?data.groupLessons:data.lessons;if(items.some(l=>l.id!==lesson.id&&(group?l.groupId===lesson.groupId:l.studentId===lesson.studentId)&&l.date===date.input.value&&l.time===time.input.value&&l.status!=='cancelled')){error.textContent='На эту дату и время уже есть занятие. Выбери другое время.';return;}if(!group&&lesson.makeupFor&&lesson.status==='scheduled'){const failure=makeupSlotError(makeupSource(lesson),date.input.value,time.input.value,Number(lesson.durationMinutes)||60,lesson.id);if(failure){error.textContent=failure;return;}}lesson.date=date.input.value;lesson.time=time.input.value;lesson.wasMoved=true;save();},'btn-main'),deskButton('Отмена',()=>form.closest('dialog')?.close()));deskModal('Перенести занятие · '+(entity?.name||'Ученик'),form);
+    form.append(deskButton('Сохранить перенос',()=>{if(!date.input.value||!date.input.checkValidity()||!time.input.value||!time.input.checkValidity()){error.textContent='Укажи новую дату и время занятия.';return;}const items=group?data.groupLessons:data.lessons;if(items.some(l=>l.id!==lesson.id&&(group?l.groupId===lesson.groupId:l.studentId===lesson.studentId)&&l.date===date.input.value&&l.time===time.input.value&&l.status!=='cancelled')){error.textContent='На эту дату и время уже есть занятие. Выбери другое время.';return;}if(!group&&lesson.makeupFor&&lesson.status==='scheduled'){const failure=makeupSlotError(makeupSource(lesson),date.input.value,time.input.value,Number(lesson.durationMinutes)||60,lesson.id);if(failure){error.textContent=failure;return;}}cancellationMove(lesson,date.input.value,time.input.value);lesson.date=date.input.value;lesson.time=time.input.value;lesson.wasMoved=true;save();},'btn-main'),deskButton('Отмена',()=>form.closest('dialog')?.close()));deskModal('Перенести занятие · '+(entity?.name||'Ученик'),form);
   }
   function moveLessonDate(lessonId,newDate){const lesson=data.lessons.find(l=>l.id===lessonId);if(lesson)calendarMoveDialog(lesson,newDate);}
   function moveGroupLessonDate(lessonId,newDate){const lesson=data.groupLessons.find(l=>l.id===lessonId);if(lesson)calendarMoveDialog(lesson,newDate,true);}
@@ -3860,7 +3863,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(l.makeupFor&&l.status==='scheduled'&&(newDate!==l.date||newTime!==l.time)){const error=makeupSlotError(makeupSource(l),newDate,newTime,Number(l.durationMinutes)||60,l.id);if(error){alert(error);return false;}}
       const oldTime=l.time,oldDay=groupDay(l.date);const future=selScope.value==='future'?data.lessons.filter(other=>other.id!==l.id&&!other.makeupFor&&!other.standalone&&other.studentId===l.studentId&&other.status==='scheduled'&&other.time===oldTime&&groupDay(other.date)===oldDay&&other.date>=financeToday()):[];
       if(future.some(other=>data.lessons.some(x=>x.id!==other.id&&x.studentId===l.studentId&&(x.id===l.id?newDate:x.date)===other.date&&(x.id===l.id||future.includes(x)?newTime:x.time)===newTime&&x.status!=='cancelled'))){alert('Изменение времени создаст два занятия в один час. Измени только этот урок.');return false;}
-      const changed=l.date!==newDate||l.time!==newTime;future.forEach(other=>other.time=newTime);l.date=newDate;l.time=newTime;if(changed)l.wasMoved=true;return true;
+      const changed=l.date!==newDate||l.time!==newTime;future.forEach(other=>other.time=newTime);cancellationMove(l,newDate,newTime);l.date=newDate;l.time=newTime;if(changed)l.wasMoved=true;return true;
     }
     btnApplyDateTime.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();save();};
 
@@ -4176,8 +4179,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     const btnCancel=document.createElement("button");
     btnCancel.className="btn-danger";
-    btnCancel.textContent="Отменить урок";
-    btnCancel.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();l.status="cancelled";save();};
+    btnCancel.textContent=l.status==="cancelled"?"Изменить отмену / вернуть урок":"Отменить / перенести урок";
+    btnCancel.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();cancellationDialog(l);};
 
     const btnRem=document.createElement("button");
     btnRem.className="btn-secondary";
@@ -4209,6 +4212,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     form.appendChild(rowPaid);
     form.appendChild(actions);
 
+    const cancelInfo=cancellationInfo(l);if(cancelInfo)card.append(cancelInfo);
     const carry=lessonCarryover(l);if(carry)card.append(carry);
     card.appendChild(form);
     main.appendChild(card);
@@ -4873,6 +4877,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if(currentView==="subscriptions") renderSubscriptions(mainCol);
     else if(currentView==="finance") renderFinance(mainCol);
     else if(currentView==="subscriptionEdit") renderSubscriptionEdit(mainCol,currentSubscriptionStudentId);
+    else if(currentView==="cancellations") renderCancellations(mainCol);
     else if(currentView==="journal") renderJournal(mainCol);
     else if(currentView==="plans") renderPlans(mainCol);
     else if(currentView==="planDetail") renderPlanDetail(mainCol,currentPlanId);
@@ -4881,6 +4886,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     deskDecorate();
     deskPaymentEnhance();
     financeProfile();
+    cancellationDecorate();
   }
 
 /* Interface helpers. Stored data and existing lesson/payment operations are preserved. */
@@ -5099,7 +5105,7 @@ function makeupSchedule(groupLessonId,studentId,date,time,duration=60){
  const g=data.groupLessons.find(x=>x.id===groupLessonId),a=g?.attendance?.find(x=>x.studentId===studentId),source=g&&a?{groupLesson:g,attendance:a}:null,existing=makeupLessonFor(groupLessonId,studentId);
  if(existing?.status==='done')throw new Error('Отработка уже проведена.');
  const error=makeupSlotError(source,date,time,duration,existing?.id);if(error)throw new Error(error);
- if(existing){Object.assign(existing,{date,time,durationMinutes:duration,wasMoved:true});return existing;}
+ if(existing){cancellationMove(existing,date,time);Object.assign(existing,{date,time,durationMinutes:duration,wasMoved:true});return existing;}
  const lesson={id:data.lessons.length?Math.max(...data.lessons.map(l=>l.id))+1:1,studentId,date,time,status:'scheduled',durationMinutes:duration,makeupFor:{groupLessonId},topic:g.topic||'',hw:g.hw||'',lessonPlan:g.lessonPlan||'',nextLessonComment:'',comment:'',gradeLesson:null,gradeHW:null,wasMoved:false};
  data.lessons.push(lesson);return lesson;
 }
@@ -5143,20 +5149,25 @@ function makeupLessonInfo(lesson){
 function groupLessonEditor(gl,isNew=false){
  const g=getGroup(gl.groupId),form=deskEl('div','form-section group-lesson-editor'),date=groupField('Дата занятия','date',gl.date),time=groupField('Время занятия','time',gl.time),topic=groupField('Тема занятия','text',gl.topic),hw=groupField('Домашнее задание','textarea',gl.hw),notes=groupField('Общие заметки о занятии','textarea',gl.comment);topic.input.placeholder='Например: to be, повторение местоимений';hw.input.placeholder='Страница, упражнения, что повторить';notes.input.placeholder='Как прошло занятие и что сделать в следующий раз';const when=deskEl('div','form-row-inline');when.append(date.wrap,time.wrap);form.append(when,deskEl('p','tiny','Дата и время меняются только у этого урока. Регулярные дни можно изменить в карточке группы.'),topic.wrap,hw.wrap,notes.wrap);
  const plan=groupField('План урока','textarea',gl.lessonPlan||''),next=groupField('Комментарий к следующему занятию','textarea',lessonNextComment(gl));plan.wrap.classList.add('lesson-plan-field');next.wrap.classList.add('lesson-next-field');topic.wrap.after(plan.wrap);notes.wrap.after(next.wrap);
- const payments=[];
+ const payments=[],absenceFields=[];
  const attendance=(gl.attendance||[]).map(a=>({...a}));(g?.memberIds||[]).forEach(id=>{if(!attendance.some(a=>a.studentId===id))attendance.push({studentId:id,present:null,comment:''});});
  form.append(deskEl('h3','','Посещаемость, оценки и оплата по детям'));
  attendance.forEach(a=>{const st=getStudent(a.studentId);if(!st)return;const box=deskEl('div','group-child-editor');box.append(deskEl('h4','',st.name));const present=groupSelect('Посещаемость: '+st.name,[['','Не отмечено'],['yes','Был на занятии'],['no','Пропуск без отработки'],['makeup','Пропуск → с отработкой']],a.makeupRequested?'makeup':a.present===true?'yes':a.present===false?'no':'');present.input.onchange=()=>{a.present=present.input.value==='yes'?true:present.input.value==='no'||present.input.value==='makeup'?false:null;if(present.input.value==='makeup')a.makeupRequested=true;else delete a.makeupRequested;};const grade=groupSelect('Оценка за урок: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeLesson),gradeHW=groupSelect('Оценка за домашку: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeHW);grade.input.onchange=()=>a.gradeLesson=grade.input.value?Number(grade.input.value):null;gradeHW.input.onchange=()=>a.gradeHW=gradeHW.input.value?Number(gradeHW.input.value):null;const line=deskEl('div','form-row-inline');line.append(present.wrap,grade.wrap,gradeHW.wrap);const comment=groupField('Комментарий: '+st.name,'textarea',a.comment);comment.input.oninput=()=>a.comment=comment.input.value;const childNext=groupField('Комментарий к следующему занятию: '+st.name,'textarea',a.nextLessonComment||'');childNext.input.oninput=()=>a.nextLessonComment=childNext.input.value;box.append(line,comment.wrap,childNext.wrap);if(st.paymentMode==='perLesson')groupLessonPaymentFields(box,a,st,payments);
  if(a.makeupRequested&&!isNew){const makeup=makeupLessonFor(gl.id,a.studentId);box.append(deskEl('p','tiny',makeup?(makeup.status==='done'?'Отработано: ':'Отработка назначена: ')+makeup.date+' · '+makeup.time:'Ожидает отработки'),deskButton(makeup?'Открыть отработку':'Назначить отработку',()=>{if(edited){message.textContent='Сначала сохрани изменения в карточке занятия.';return;}if(makeup)openLessonView(makeup.id);else makeupScheduleDialog(gl.id,a.studentId);},'btn-chip'));}
- box.append(deskEl('p','tiny','Для отработки выбери «Пропуск → с отработкой» и сохрани занятие.'));
+ const absence=cancellationFields(a.absenceDetails||{},' · '+st.name);absence.box.hidden=a.present!==false;
+ const oldAttendanceChange=present.input.onchange;present.input.onchange=()=>{oldAttendanceChange();absence.box.hidden=a.present!==false;};
+ absenceFields.push({a,fields:absence});box.append(absence.box);
+ box.append(deskEl('p','tiny','Для отработки выбери «Пропуск → с отработкой» и сохрани занятие. Причина пропуска войдёт в отчёт, оплата остаётся в исходном уроке.'));
  form.append(box);});
  const message=deskEl('p','tiny');message.setAttribute('role','alert');const commit=async()=>{
   if(!date.input.value||!time.input.value){message.textContent='Укажи дату и время занятия.';return;}if(data.groupLessons.some(l=>l.groupId===gl.groupId&&l.id!==gl.id&&l.date===date.input.value&&l.time===time.input.value)){message.textContent='У группы уже есть занятие на эту дату и время. Открой его или выбери другое время.';return;}
   if(!groupLessonPaymentsValid(payments,message))return;
+  try{absenceFields.filter(x=>x.a.present===false).forEach(x=>cancellationValidate(x.fields.read()));}catch(e){message.textContent=e.message;return;}
+  absenceFields.forEach(x=>{if(x.a.present===false)x.a.absenceDetails=x.fields.read();});
  for(const a of attendance){const makeup=makeupLessonFor(gl.id,a.studentId);if(!a.makeupRequested&&makeup?.status==='done'){message.textContent='Сначала отмени проведённую отработку, чтобы изменить этот пропуск.';return;}}
  financeReconcile(null);
  attendance.forEach(a=>{if(!a.makeupRequested){const makeup=makeupLessonFor(gl.id,a.studentId);if(makeup?.status==='scheduled')makeup.status='cancelled';}});
-  const changedDate=gl.date!==date.input.value||gl.time!==time.input.value;Object.assign(gl,{date:date.input.value,time:time.input.value,topic:topic.input.value,hw:hw.input.value,comment:notes.input.value,lessonPlan:plan.input.value,nextLessonComment:next.input.value,attendance});if(changedDate&&!isNew)gl.wasMoved=true;if(isNew){gl.id=data.groupLessons.length?Math.max(...data.groupLessons.map(l=>l.id))+1:1;data.groupLessons.push(gl);}groupLessonRecordPayments(gl,payments);currentGroupLessonId=gl.id;currentView='groupLessonDetail';save();await groupLessonSaveFeedback(gl.id);
+  const changedDate=gl.date!==date.input.value||gl.time!==time.input.value;if(!isNew)cancellationMove(gl,date.input.value,time.input.value);Object.assign(gl,{date:date.input.value,time:time.input.value,topic:topic.input.value,hw:hw.input.value,comment:notes.input.value,lessonPlan:plan.input.value,nextLessonComment:next.input.value,attendance});if(changedDate&&!isNew)gl.wasMoved=true;if(isNew){gl.id=data.groupLessons.length?Math.max(...data.groupLessons.map(l=>l.id))+1:1;data.groupLessons.push(gl);}groupLessonRecordPayments(gl,payments);currentGroupLessonId=gl.id;currentView='groupLessonDetail';save();await groupLessonSaveFeedback(gl.id);
  };
  const bar=deskEl('div','desk-toolbar group-save-bar'),status=deskEl('span','tiny','Изменения сохраняются по кнопке');
  status.setAttribute('role','status');
@@ -5167,24 +5178,14 @@ function groupLessonEditor(gl,isNew=false){
  form.addEventListener('change',onEdit);
  if(!isNew){
   const cancelled=gl.status==='cancelled';
-  bar.append(deskButton(cancelled?'Вернуть занятие':'Отменить занятие',async()=>{
+  bar.append(deskButton(cancelled?'Изменить отмену / вернуть занятие':'Отменить / перенести группу',()=>{
    if(edited){message.textContent='Сначала сохрани изменения в карточке занятия.';return;}
-   if(cancelled){
-    if(data.groupLessons.some(l=>l.id!==gl.id&&l.groupId===gl.groupId&&l.date===gl.date&&l.time===gl.time&&l.status!=='cancelled')){
-     message.textContent='На это время уже есть другое занятие группы.';return;
-    }
-    gl.status=gl.statusBeforeCancellation==='done'?'done':'scheduled';
-    delete gl.statusBeforeCancellation;
-   }else{
-    if(gl.status==='done')gl.statusBeforeCancellation='done';
-    gl.status='cancelled';
-    data.lessons.filter(l=>l.makeupFor?.groupLessonId===gl.id&&l.status==='scheduled').forEach(l=>l.status='cancelled');
-   }
-   save();
-   await groupLessonSaveFeedback(gl.id);
+   cancellationDialog(gl,true,()=>groupLessonSaveFeedback(gl.id));
   },cancelled?'btn-secondary':'btn-chip danger'));
+
  }
  bar.append(status);
+ const cancelInfo=cancellationInfo(gl,true);if(cancelInfo)form.prepend(cancelInfo);
  form.prepend(message,bar);
  form.append(deskButton('Сохранить занятие',commit,'btn-main'));
  return form;
@@ -5489,6 +5490,101 @@ function studentMonthSchedule(st,panel){
   });
  }
  draw();
+}
+
+/* Cancellation records stay on their lesson; moving it preserves payment source IDs. */
+const cancelByLabels={teacher:'Я',student:'Ученик / родители',unknown:'Не указано'};
+const cancelReasonLabels={illness:'Болезнь',trip:'Поездка',schedule:'Изменение планов',teacher:'Причина у преподавателя',other:'Другое',unknown:'Не указана'};
+let cancellationMonth='',cancellationStudent='all',cancellationGroup='all';
+function cancellationFields(value={},suffix=''){
+ const by=groupSelect('Кто отменил'+suffix,[['','Выбери'],...Object.entries(cancelByLabels)],value.by||''),reason=groupSelect('Причина'+suffix,[['','Выбери'],...Object.entries(cancelReasonLabels)],value.reason||''),note=groupField('Пояснение'+suffix,'textarea',value.note||'');
+ const box=deskEl('div','cancellation-fields');box.append(by.wrap,reason.wrap,note.wrap);
+ return{box,read:()=>({by:by.input.value,reason:reason.input.value,note:note.input.value.trim()})};
+}
+function cancellationValidate(value){if(!Object.hasOwn(cancelByLabels,value.by)||!Object.hasOwn(cancelReasonLabels,value.reason))throw new Error('Укажи, кто отменил занятие, и причину.');}
+function cancellationMove(lesson,date,time,details={}){
+ if(lesson.date===date&&lesson.time===time)return;
+ lesson.scheduleChanges=lesson.scheduleChanges||[];
+ lesson.scheduleChanges.push({id:crypto.randomUUID(),date:lesson.date,time:lesson.time,toDate:date,toTime:time,recordedAt:new Date().toISOString(),by:details.by||'unknown',reason:details.reason||'unknown',note:details.note||''});
+ lesson.wasMoved=true;
+}
+function cancellationApply(lesson,group,details,mode,date,time){
+ cancellationValidate(details);
+ if(!['none','pending','move'].includes(mode))throw new Error('Выбери, что будет с занятием.');
+ if(mode==='move'){
+  if(lesson.status==='done'||lesson.statusBeforeCancellation==='done'||group&&(lesson.attendance||[]).some(a=>a.present===true))throw new Error('В проведённом уроке сначала исправь отметку проведения / посещаемость, затем перенеси его.');
+  if(!prepaymentDateValid(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||''))throw new Error('Укажи корректную дату и время переноса.');
+  if(lesson.date===date&&lesson.time===time)throw new Error('Выбери новую дату или время.');
+  const items=group?data.groupLessons:data.lessons;
+  if(items.some(x=>x.id!==lesson.id&&(group?x.groupId===lesson.groupId:x.studentId===lesson.studentId)&&x.date===date&&x.time===time&&x.status!=='cancelled'))throw new Error('На это время уже записано занятие.');
+  if(!group&&lesson.makeupFor){const error=makeupSlotError(makeupSource(lesson),date,time,Number(lesson.durationMinutes)||60,lesson.id);if(error)throw new Error(error);}
+  if(group&&(lesson.attendance||[]).some(a=>makeupLessonFor(lesson.id,a.studentId)?.status==='done'))throw new Error('У этого урока уже проведена отработка. Открой её перед изменением даты.');
+  cancellationMove(lesson,date,time,details);lesson.date=date;lesson.time=time;
+  if(lesson.status==='cancelled')lesson.status=lesson.statusBeforeCancellation||'scheduled';
+  if(lesson.cancellation){lesson.cancellationHistory=lesson.cancellationHistory||[];lesson.cancellationHistory.push({...lesson.cancellation,resolved:'moved'});delete lesson.cancellation;}
+  delete lesson.statusBeforeCancellation;return;
+ }
+ if(group&&(lesson.attendance||[]).some(a=>makeupLessonFor(lesson.id,a.studentId)?.status==='done'))throw new Error('Сначала отмени проведённую отработку этого урока.');
+ if(lesson.status!=='cancelled')lesson.statusBeforeCancellation=lesson.status||'scheduled';
+ lesson.cancellation={...details,followup:mode,date:lesson.date,time:lesson.time,recordedAt:lesson.cancellation?.recordedAt||new Date().toISOString()};lesson.status='cancelled';
+ if(group)data.lessons.filter(l=>l.makeupFor?.groupLessonId===lesson.id&&l.status==='scheduled').forEach(l=>{l.status='cancelled';l.cancelledWithGroup=true;});
+}
+function cancellationRestore(lesson,group){
+ if(!group&&lesson.makeupFor){const source=makeupSource(lesson);if(!source||source.groupLesson.status==='cancelled'||!source.attendance.makeupRequested||source.attendance.present===true)throw new Error('Сначала восстанови исходный урок и пропуск с отработкой.');const active=makeupLessonFor(source.groupLesson.id,lesson.studentId);if(active&&active.id!==lesson.id)throw new Error('Для этого пропуска уже назначена другая отработка.');}
+ if((group?data.groupLessons:data.lessons).some(x=>x.id!==lesson.id&&(group?x.groupId===lesson.groupId:x.studentId===lesson.studentId)&&x.date===lesson.date&&x.time===lesson.time&&x.status!=='cancelled'))throw new Error('На это время уже есть другое занятие.');
+ if(lesson.cancellation){lesson.cancellationHistory=lesson.cancellationHistory||[];lesson.cancellationHistory.push({...lesson.cancellation,resolved:'restored',resolvedAt:new Date().toISOString()});delete lesson.cancellation;}
+ lesson.status=lesson.statusBeforeCancellation||'scheduled';delete lesson.statusBeforeCancellation;delete lesson.cancelledWithGroup;
+}
+function cancellationDialog(lesson,group=false,onSaved=null){
+ const form=deskEl('div','form-section group-editor cancellation-editor'),meta=cancellationFields(lesson.cancellation),outcome=groupSelect('Что дальше',[['none','Отмена без переноса'],['pending','Перенесём, дата пока неизвестна'],['move','Назначить новую дату сейчас']],lesson.cancellation?.followup||'none'),date=groupField('Новая дата','date',lesson.date),time=groupField('Новое время','time',lesson.time||''),when=deskEl('div','form-row-inline'),error=deskEl('p','tiny');error.setAttribute('role','alert');
+ when.append(date.wrap,time.wrap);const toggle=()=>{when.hidden=outcome.input.value!=='move';};outcome.input.onchange=toggle;toggle();
+ form.append(deskEl('p','tiny',(group?'Отмена всей группы. ':'')+'Оплата сохраняется. Отменённый урок не списывает занятие из абонемента. Переносится этот же урок, без новой оплаты.'),meta.box,outcome.wrap,when,error);
+ form.append(deskButton('Сохранить отмену / перенос',()=>{try{cancellationApply(lesson,group,meta.read(),outcome.input.value,date.input.value,time.input.value);save();if(onSaved)onSaved();}catch(e){error.textContent=e.message;}},'btn-main'));
+ if(lesson.status==='cancelled')form.append(deskButton('Вернуть занятие',()=>{try{cancellationRestore(lesson,group);save();if(onSaved)onSaved();}catch(e){error.textContent=e.message;}},'btn-secondary'));
+ deskModal((group?getGroup(lesson.groupId)?.name:getStudent(lesson.studentId)?.name)+' · отмена и перенос',form);
+}
+function cancellationInfo(lesson,group=false){
+ const box=deskEl('aside','form-section cancellation-info');
+ if(lesson.status==='cancelled'){const c=lesson.cancellation||{};box.append(deskEl('strong','','Занятие отменено'),deskEl('p','tiny',(cancelByLabels[c.by]||'Кто отменил: не указано')+' · '+(cancelReasonLabels[c.reason]||'Причина не указана')+(c.followup==='pending'?' · ожидает новой даты':'')),deskEl('p','tiny',c.note||''),deskButton('Изменить отмену / назначить дату',()=>cancellationDialog(lesson,group),'btn-chip'));}
+ if(lesson.scheduleChanges?.length){const last=lesson.scheduleChanges.at(-1);box.append(deskEl('p','tiny','Перенос: '+last.date+' '+last.time+' → '+last.toDate+' '+last.toTime));}
+ return box.childNodes.length?box:null;
+}
+function cancellationEntries(month,student='all',groupFilter='all'){
+ const rows=[],slots=new Set(),done=new Set(),scheduled=new Set(),cancelled=new Set();
+ const matches=(l,g)=> (groupFilter==='all'||g&&String(l.groupId)===groupFilter)&&(student==='all'||(g?(l.attendance||[]).some(a=>String(a.studentId)===student):String(l.studentId)===student));
+ const add=(l,g)=>{
+  if(!matches(l,g))return;
+  if(l.cancelledWithGroup)return;
+  if(l.makeupFor&&l.status==='cancelled'){const source=makeupSource(l);if(source&&(source.groupLesson.status==='cancelled'||!source.attendance.makeupRequested))return;}
+  const key=(g?'g:':'i:')+l.id,name=g?getGroup(l.groupId)?.name:getStudent(l.studentId)?.name,inMonth=l.date?.slice(0,7)===month;
+  if(inMonth){slots.add(key);if(g?groupLessonStatus(l)==='done':l.status==='done')done.add(key);else if(l.status!=='cancelled')scheduled.add(key);
+   if(l.status==='cancelled'){cancelled.add(key);rows.push({kind:'cancel',key,date:l.date,time:l.time,lesson:l,group:g,name,details:l.cancellation||{},pending:l.cancellation?.followup==='pending'});}
+   else if(g)(l.attendance||[]).filter(a=>a.present===false&&(student==='all'||String(a.studentId)===student)).forEach(a=>{const makeup=a.makeupRequested?makeupLessonFor(l.id,a.studentId):null;rows.push({kind:'absence',key:key+':'+a.studentId,date:l.date,time:l.time,lesson:l,group:true,name:(getStudent(a.studentId)?.name||'Ученик')+' · '+name,details:a.absenceDetails||{},attendance:a,makeup,pending:a.makeupRequested&&!makeup,completed:makeup?.status==='done'});});
+  }
+  (l.scheduleChanges||[]).filter(c=>c.date?.slice(0,7)===month).forEach(c=>{slots.add(key);rows.push({kind:'move',key:key+':'+c.id,date:c.date,time:c.time,lesson:l,group:g,name,details:c,toDate:c.toDate,toTime:c.toTime});});
+ };
+ getIndividualLessons().forEach(l=>add(l,false));data.groupLessons.forEach(l=>add(l,true));
+ return{rows:rows.sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time)),total:slots.size,done:done.size,scheduled:scheduled.size,cancelled:cancelled.size,absences:rows.filter(r=>r.kind==='absence').length,moves:rows.filter(r=>r.kind==='move').length,pending:rows.filter(r=>r.pending).length};
+}
+function cancellationOpen(student='all',group='all'){cancellationStudent=String(student);cancellationGroup=String(group);currentView='cancellations';render();}
+function renderCancellations(main){
+ const page=deskPage(main,'Отмены и пропуски','Отмена всей группы, пропуск ребёнка и перенос считаются отдельно','Посещаемость'),tools=deskEl('div','desk-toolbar'),month=groupField('Месяц отчёта','month',cancellationMonth||financeToday().slice(0,7)),student=groupSelect('Ученик',[['all','Все ученики'],...data.students.map(s=>[String(s.id),s.name])],cancellationStudent),group=groupSelect('Группа',[['all','Все группы и индивидуальные'],...data.groups.map(g=>[String(g.id),g.name])],cancellationGroup),type=groupSelect('Показать',[['all','Все события'],['cancel','Отменённые уроки'],['absence','Пропуски детей'],['move','Переносы'],['pending','Ожидают даты']], 'all'),by=groupSelect('Кто отменил',[['all','Все'],...Object.entries(cancelByLabels)],'all'),reason=groupSelect('Причина',[['all','Все причины'],...Object.entries(cancelReasonLabels)],'all');tools.append(month.wrap,student.wrap,group.wrap,type.wrap,by.wrap,reason.wrap);page.append(tools);
+ const summary=deskEl('div','cancellation-summary'),list=deskEl('div','cancellation-list');page.append(summary,deskEl('p','tiny','Всего в расписании — уникальные занятия месяца, включая отменённые и перенесённые из этого месяца. Проведено считается по отметкам. У старых переносов исходная дата не сохранялась: они не включены в число переносов. Суммы дохода здесь не пересчитываются.'),list);
+ function draw(){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month.input.value))return;cancellationMonth=month.input.value;cancellationStudent=student.input.value;cancellationGroup=group.input.value;const stats=cancellationEntries(cancellationMonth,cancellationStudent,cancellationGroup);summary.replaceChildren();[['Всего в расписании',stats.total],['Проведено',stats.done],['Запланировано / не отмечено',stats.scheduled],['Отменено уроков',stats.cancelled],['Пропуски детей',stats.absences],['Переносы',stats.moves],['Ожидают даты',stats.pending]].forEach(([title,n])=>{const card=deskEl('div','form-section');card.append(deskEl('strong','',String(n)),deskEl('div','',title));summary.append(card);});
+  list.replaceChildren();const rows=stats.rows.filter(r=>(type.input.value==='all'||type.input.value==='pending'&&r.pending||type.input.value===r.kind)&&(by.input.value==='all'||(r.details.by||'unknown')===by.input.value)&&(reason.input.value==='all'||(r.details.reason||'unknown')===reason.input.value));
+  if(!rows.length)list.append(deskEl('div','empty-state','По этим фильтрам событий нет.'));
+  rows.forEach(r=>{const card=deskEl('article','form-section cancellation-row');card.append(deskEl('strong','',r.date+' · '+r.time+' · '+(r.name||'Ученик')),deskEl('div','',r.kind==='cancel'?'Урок отменён':r.kind==='move'?'Перенос на '+r.toDate+' · '+r.toTime:r.completed?'Пропуск · отработка проведена':r.makeup?'Пропуск · отработка '+r.makeup.date+' '+r.makeup.time:r.pending?'Пропуск · ожидает отработки':'Пропуск без отработки'),deskEl('p','tiny',(cancelByLabels[r.details.by||'unknown'])+' · '+cancelReasonLabels[r.details.reason||'unknown']+(r.details.note?' · '+r.details.note:'')));
+   if(r.kind==='cancel'&&r.pending)card.append(deskButton('Назначить новую дату',()=>cancellationDialog(r.lesson,r.group),'btn-main'));
+   if(r.kind==='absence'&&r.attendance.makeupRequested&&!r.completed)card.append(deskButton(r.makeup?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(r.lesson.id,r.attendance.studentId),'btn-main'));
+   card.append(deskButton('Открыть занятие',()=>{if(r.group){currentGroupLessonId=r.lesson.id;currentView='groupLessonDetail';render();}else openLessonView(r.lesson.id);},'btn-chip'));list.append(card);
+  });
+ }
+ [month,student,group,type,by,reason].forEach(x=>x.input.onchange=draw);draw();
+}
+function cancellationDecorate(){
+ if(currentView==='today'){const stats=cancellationEntries(financeToday().slice(0,7)),box=deskEl('section','form-section cancellation-home');box.append(deskEl('strong','','Отмены и пропуски за месяц'),deskEl('p','tiny','Отменено уроков: '+stats.cancelled+' · пропуски детей: '+stats.absences+' · переносы: '+stats.moves+' · ожидают даты: '+stats.pending),deskButton('Посмотреть отчёт',()=>cancellationOpen(),'btn-chip'));mainCol.append(box);}
+ if(currentView==='student')mainCol.querySelector('.desk-hero')?.append(deskButton('Отмены и пропуски',()=>cancellationOpen(currentStudentId),'btn-chip'));
+ if(currentView==='groupDetail')mainCol.prepend(deskButton('Отмены и пропуски группы',()=>cancellationOpen('all',currentGroupId),'btn-chip'));
 }
 
 /* Carry forward only the immediately preceding completed lesson in the same stream. */
