@@ -5155,7 +5155,7 @@ function groupLessonEditor(gl,isNew=false){
  for(const a of attendance){const makeup=makeupLessonFor(gl.id,a.studentId);if(!a.makeupRequested&&makeup?.status==='done'){message.textContent='Сначала отмени проведённую отработку, чтобы изменить этот пропуск.';return;}}
  financeReconcile(null);
  attendance.forEach(a=>{if(!a.makeupRequested){const makeup=makeupLessonFor(gl.id,a.studentId);if(makeup?.status==='scheduled')makeup.status='cancelled';}});
-  const changedDate=gl.date!==date.input.value||gl.time!==time.input.value;if(!isNew)cancellationMove(gl,date.input.value,time.input.value);Object.assign(gl,{date:date.input.value,time:time.input.value,topic:topic.input.value,hw:hw.input.value,comment:notes.input.value,nextLessonComment:next.input.value,attendance});if(changedDate&&!isNew)gl.wasMoved=true;if(isNew){gl.id=data.groupLessons.length?Math.max(...data.groupLessons.map(l=>l.id))+1:1;data.groupLessons.push(gl);}groupLessonRecordPayments(gl,payments);currentGroupLessonId=gl.id;currentView='groupLessonDetail';save();await groupLessonSaveFeedback(gl.id);
+  const changedDate=gl.date!==date.input.value||gl.time!==time.input.value;if(!isNew)cancellationMove(gl,date.input.value,time.input.value);Object.assign(gl,{date:date.input.value,time:time.input.value,topic:topic.input.value,hw:hw.input.value,comment:notes.input.value,nextLessonComment:next.input.value,attendance});if(changedDate&&!isNew)gl.wasMoved=true;if(isNew){gl.id=data.groupLessons.length?Math.max(...data.groupLessons.map(l=>l.id))+1:1;data.groupLessons.push(gl);}groupLessonRecordPayments(gl,payments);if(gl.status!=='cancelled')for(const a of gl.attendance||[])if(a.present===false&&!a.makeupRequested)groupPrepaymentQueue(gl,a);currentGroupLessonId=gl.id;currentView='groupLessonDetail';save();await groupLessonSaveFeedback(gl.id);
  };
  const bar=deskEl('div','desk-toolbar group-save-bar lesson-bento-savebar'),status=deskEl('span','tiny','Изменения сохраняются по кнопке');
  status.setAttribute('role','status');
@@ -5203,6 +5203,7 @@ function groupLessonPaymentFields(box,a,st,payments){
  const amount=deskNumberField('Оплачено за занятие: '+st.name+' (₽)',a.paidAmount||0),date=groupField('Дата новой оплаты: '+st.name,'date',financeToday());date.input.max=financeToday();const line=deskEl('div','form-row-inline');line.append(amount.wrap,date.wrap);
  const paid=deskButton('Оплачено '+financeMoney(lessonPrice),()=>{amount.input.value=lessonPrice;amount.input.dispatchEvent(new Event('input',{bubbles:true}));},'btn-chip');paid.disabled=!(lessonPrice>0);
  box.append(deskEl('h4','group-payment-title','Оплата по занятиям'),deskEl('div','tiny','Цена: '+financeMoney(lessonPrice)+' за ребёнка'),line,paid,deskEl('p','tiny','Укажи общую оплаченную сумму за этот урок. Новая доплата попадёт в «Финансы» по выбранной дате, даже если урок ещё впереди. Дату уже записанной оплаты можно изменить в «Финансах».'));
+ if(a.prepaymentCarryPending)box.append(deskEl('p','tiny','Предоплата ожидает следующего неоплаченного занятия.'));
  payments.push({a,st,amount:amount.input,date:date.input,oldPaid:Number(a.paidAmount)||0});
 }
 function groupLessonPaymentsValid(payments,message){
@@ -5377,8 +5378,27 @@ function groupPrepaymentDebtAction(row){
 }
 function groupPrepaymentCarryCancelled(lesson){
  if(lesson.status!=='cancelled'||lesson.cancellation?.followup==='pending')return;
- for(const a of lesson.attendance||[])if(a.present!==true)groupPrepaymentCarry(a.studentId,lesson.id);
+ for(const a of lesson.attendance||[])if(a.present!==true){groupPrepaymentQueue(lesson,a);groupPrepaymentCarry(a.studentId,lesson.id);if(!groupPrepaymentHasBatch(lesson,a))delete a.prepaymentCarryPending;}
 }
+function groupPrepaymentHasBatch(lesson,a){
+ return (Number(a.paidAmount)||0)>0&&(data.incomeLedger?.records||[]).some(r=>r.sourceKey==='g:'+lesson.id+':'+a.studentId&&r.prepaymentBatch&&Number(r.amount)>0);
+}
+function groupPrepaymentQueue(lesson,a){
+ if(groupPrepaymentHasBatch(lesson,a))a.prepaymentCarryPending=true;
+}
+function groupPrepaymentCarryPending(){
+ // Only new cancellations/absence decisions are queued. Older records are not
+ // silently reallocated; the debt panel offers a confirmed correction.
+ const lessons=[...data.groupLessons].sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')));
+ for(const l of lessons)for(const a of l.attendance||[]){
+  if(!a.prepaymentCarryPending)continue;
+  const eligible=l.status==='cancelled'?l.cancellation?.followup!=='pending'&&a.present!==true:a.present===false&&!a.makeupRequested;
+  if(!eligible||getStudent(a.studentId)?.paymentMode!=='perLesson'||!groupPrepaymentHasBatch(l,a)){delete a.prepaymentCarryPending;continue;}
+  groupPrepaymentCarry(a.studentId,l.id,null,true);
+  if(!groupPrepaymentHasBatch(l,a))delete a.prepaymentCarryPending;
+ }
+}
+
 
 function lessonPrepaymentPlan(studentId,{count,fromDate,price,amount=null,groupId=null}){
  const st=getStudent(studentId);
@@ -5587,7 +5607,7 @@ function cancellationApply(lesson,group,details,mode,date,time){
  // A final cancellation closes the absence's outstanding makeup request; a
  // cancelled appointment with no date keeps it outstanding. Payments stay on the original attendance.
  if(isMakeup&&source&&source.attendance.present===false){
-  if(mode==='none'&&source.attendance.makeupRequested){delete source.attendance.makeupRequested;lesson.makeupRequestCleared=true;}
+  if(mode==='none'&&source.attendance.makeupRequested){delete source.attendance.makeupRequested;lesson.makeupRequestCleared=true;groupPrepaymentQueue(source.groupLesson,source.attendance);}
   if(mode==='pending'){source.attendance.makeupRequested=true;delete lesson.makeupRequestCleared;delete lesson.cancelledWithGroup;}
  }
  if(group){data.lessons.filter(l=>l.makeupFor?.groupLessonId===lesson.id&&l.status==='scheduled').forEach(l=>{l.status='cancelled';l.cancelledWithGroup=true;});if(mode==='none')groupPrepaymentCarryCancelled(lesson);}
@@ -5605,7 +5625,7 @@ function cancellationDialog(lesson,group=false,onSaved=null,options={}){
  const isMakeup=!group&&!!lesson.makeupFor,choices=isMakeup?[['none','Отменить совсем — без отработки'],['pending','Снять дату — отработка ещё нужна'],['move','Перенести на другую дату']]:[['none','Отмена без переноса'],['pending','Перенесём, дата пока неизвестна'],['move','Назначить новую дату сейчас']];
  const form=deskEl('div','form-section group-editor cancellation-editor'),meta=cancellationFields(lesson.cancellation),outcome=groupSelect('Что дальше',choices,lesson.cancellation?.followup||'none'),date=groupField('Новая дата','date',lesson.date),time=groupField('Новое время','time',lesson.time||''),when=deskEl('div','form-row-inline'),error=deskEl('p','tiny');error.setAttribute('role','alert');
  when.append(date.wrap,time.wrap);const toggle=()=>{when.hidden=outcome.input.value!=='move';};outcome.input.onchange=toggle;toggle();
- form.append(deskEl('p','tiny',isMakeup?'При окончательной отмене исходный пропуск станет «Без отработки». Если снять только дату, он останется в незакрытых вопросах. Оплата исходного урока сохраняется.':(group?'Отмена всей группы. При окончательной отмене предоплата за не проведённые занятия переносится на следующие неоплаченные уроки этой группы, если они уже в расписании. Если дата переноса неизвестна, предоплата остаётся за этим уроком. При восстановлении отмены перенесённые оплаты не возвращаются автоматически. ':'Оплата сохраняется. ')+ 'Отменённый урок не списывает занятие из абонемента. При переносе меняется дата того же урока, без новой оплаты.'),meta.box,outcome.wrap,when,error);
+ form.append(deskEl('p','tiny',isMakeup?'При окончательной отмене исходный пропуск станет «Без отработки». Если снять только дату, он останется в незакрытых вопросах, а оплата сохранится за ним. При окончательной отмене предоплата перейдёт на следующее неоплаченное занятие.':(group?'Отмена всей группы. При окончательной отмене предоплата за не проведённые занятия переносится на следующие неоплаченные уроки этой группы, если они уже в расписании. Если следующего урока ещё нет в расписании, предоплата ждёт его появления. Если дата переноса неизвестна, предоплата остаётся за этим уроком. При восстановлении отмены перенесённые оплаты не возвращаются автоматически. ':'Оплата сохраняется. ')+ 'Отменённый урок не списывает занятие из абонемента. При переносе меняется дата того же урока, без новой оплаты.'),meta.box,outcome.wrap,when,error);
  const finish=()=>{if(options.beforeSave)options.beforeSave();save();if(onSaved)onSaved();};
  form.append(deskButton(isMakeup?'Сохранить решение':'Сохранить отмену / перенос',()=>{try{if(options.validate&&!options.validate())return;cancellationApply(lesson,group,meta.read(),outcome.input.value,date.input.value,time.input.value);finish();}catch(e){error.textContent=e.message;}},'btn-main'));
  if(lesson.status==='cancelled')form.append(deskButton(isMakeup?'Вернуть отработку':'Вернуть занятие',()=>{try{if(options.validate&&!options.validate())return;cancellationRestore(lesson,group);finish();}catch(e){error.textContent=e.message;}},'btn-secondary'));
@@ -5616,8 +5636,8 @@ function makeupCancelRequest(groupLessonId,studentId){
  if(!g||g.status==='cancelled'||!a||a.present!==false||!a.makeupRequested)return;
  const active=makeupLessonFor(groupLessonId,studentId);
  if(active){cancellationDialog(active,false);return;}
- if(!confirm('Закрыть отработку? Исходный пропуск останется в истории как «Без отработки». Записанная оплата не изменится.'))return;
- delete a.makeupRequested;
+ if(!confirm('Закрыть отработку? Исходный пропуск останется в истории как «Без отработки». Если была предоплата, она перейдёт на очередное неоплаченное занятие.'))return;
+ delete a.makeupRequested;groupPrepaymentQueue(g,a);
  const old=data.lessons.filter(l=>l.makeupFor?.groupLessonId===groupLessonId&&l.studentId===studentId&&l.status==='cancelled'&&l.cancellation?.followup==='pending').sort((a,b)=>b.id-a.id);old.forEach((l,i)=>{l.cancellationHistory=l.cancellationHistory||[];l.cancellationHistory.push({...l.cancellation,resolved:'closed',resolvedAt:new Date().toISOString()});l.cancellation.followup='none';if(i===0)l.makeupRequestCleared=true;});save();
 }
 function cancellationInfo(lesson,group=false){
@@ -6111,7 +6131,7 @@ const teacherCloud = (() => {
     if(!materialURLs.has(path))materialURLs.set(path,(async()=>{const {data:blob,error}=await client.storage.from('teacher-desk-materials').download(path);if(error)throw error;return URL.createObjectURL(blob);})().catch(error=>{materialURLs.delete(path);throw error;}));return materialURLs.get(path);
   }
   const oldSave = save;
-  save = function(){financeReconcile(financeToday());oldSave();changed();};
+  save = function(){financeReconcile(financeToday());groupPrepaymentCarryPending();oldSave();changed();};
   setInterval(()=>poll(),12000);
   window.addEventListener('online',()=>poll(true));
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
