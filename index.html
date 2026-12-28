@@ -1035,6 +1035,52 @@
 @media(max-width:560px){.teacher-bento-side{grid-template-columns:minmax(0,1fr)}.teacher-bento-card,.teacher-tasks-card{padding:15px;border-radius:16px}.teacher-task-row{gap:8px;padding:10px}.teacher-task-edit{font-size:11px;padding:5px 7px}.teacher-task-form .form-input,.teacher-task-form .form-select{font-size:16px}.teacher-bento-schedule .student-month-toolbar .group-field{flex:1 1 100%;max-width:none}.teacher-bento-schedule .student-month-lesson{padding:10px;gap:8px}}
 </style>
 
+
+<style>
+/* The home dashboard is a compact bento workspace, independent of profile cards. */
+#mainCol[data-view="today"]{gap:16px}
+.home-bento-hero{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 6px;background:transparent;border:0;box-shadow:none;min-height:0}
+.home-bento-date{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.9px;margin:0 0 6px;text-transform:capitalize;color:var(--text);font-weight:800}
+.home-bento-muted{font-size:14px;color:var(--muted);margin:0;line-height:1.45}
+.home-bento-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:16px;min-width:0}.home-bento-column{display:grid;align-content:start;gap:16px;min-width:0}
+.home-bento-card,#mainCol[data-view="today"] .teacher-tasks-home{min-width:0;padding:20px;border:1px solid var(--border);border-radius:20px;box-shadow:0 6px 18px rgba(58,48,43,.035)}
+.home-bento-schedule{background:#fffcf8;border-color:#e4d7cc}.home-bento-attendance{background:#fffcf8}.home-bento-finance{background:#f8ede3}.home-bento-birthdays{background:#f5f6ef;border-color:#e0e4d6}
+#mainCol[data-view="today"] .teacher-tasks-home{background:#f0f3e9;border-color:#dbe2d2}
+#mainCol[data-view="today"] .teacher-tasks-home .teacher-task-list{grid-template-columns:minmax(0,1fr)}
+#mainCol[data-view="today"] .teacher-tasks-home .teacher-task-row{background:#fffcf8;padding:11px 10px}
+.home-bento-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}.home-bento-head .teacher-bento-title{margin:0 0 3px}
+.home-bento-card>.teacher-bento-title{margin-bottom:7px}.home-bento-empty{color:var(--muted);font-size:14px;margin:14px 0 0;line-height:1.45}
+.home-lesson-list{display:grid;gap:9px}.home-lesson-row{border:1px solid var(--border);border-radius:15px;background:#fffdfa;padding:12px;min-width:0}
+.home-lesson-row.cancelled{background:#f9f2ee}.home-lesson-top{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.home-lesson-open{background:none;border:0;text-align:left;display:flex;align-items:flex-start;gap:13px;flex:1;min-width:0;padding:0;cursor:pointer;color:var(--text)}
+.home-lesson-open:hover .home-lesson-name{text-decoration:underline;text-underline-offset:3px}
+.home-lesson-time{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;flex:none;min-width:47px;padding-top:1px}
+.home-lesson-body{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.home-lesson-name{font-size:16px;font-weight:800}.home-lesson-kind,.home-lesson-topic{font-size:13px;color:var(--muted);line-height:1.45}
+.home-status{display:inline-flex;align-items:center;justify-content:center;max-width:100%;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;line-height:1.3;background:#eeeae2;color:#78695e;white-space:normal;text-align:center;flex:none}
+.home-status.done,.home-status.assigned{color:#4d6549;background:#e4e9dd}.home-status.cancelled{background:#f4e4de;color:#9e4b40}.home-status.waiting{background:#f7e6d5;color:#8f573d}
+.home-lesson-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0 0 60px}.home-lesson-more{position:relative}.home-lesson-more summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700;padding:5px 0}
+.home-lesson-menu{display:flex;gap:6px;flex-wrap:wrap;padding-top:7px}.home-lesson-menu button{white-space:normal}
+.home-lesson-row .lesson-carry-preview{margin:9px 0 0 60px;overflow-wrap:anywhere}
+.home-attendance-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.home-metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:11px 10px;border:1px solid var(--border);background:#f7f1e9;border-radius:13px;min-width:0;text-align:left;cursor:pointer;color:var(--text)}
+.home-metric:hover{border-color:var(--accent)}.home-metric strong{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.home-metric span{font-size:13px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.home-attendance-closed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.home-closed-chip{font-size:13px;font-weight:700;background:#f0ece5;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:6px 9px;cursor:pointer}.home-closed-chip.good{background:#e8eddf;color:#4d6549}.home-closed-chip:hover{border-color:var(--accent)}
+.home-bento-workhead{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--border)}
+.home-bento-workhead h3{margin:0;font-size:16px;font-weight:800}.home-attendance-counts{display:flex;gap:6px;flex-wrap:wrap}
+.home-attendance-list{display:grid;gap:8px;margin-top:12px}.home-attendance-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:14px;background:#fffdfa;padding:11px;min-width:0}
+.home-attendance-body{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}.home-attendance-body .home-status{justify-self:start}.home-attendance-name{font-size:15px}.home-attendance-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:45%}.home-attendance-actions button{white-space:normal}
+.home-attendance-date{font-size:14px;color:var(--text);font-weight:700}.home-attendance-date.overdue,.home-attention-note{color:var(--danger);font-size:14px;font-weight:700}
+.home-bento-value{display:block;color:var(--text);font-size:32px;line-height:1.2;font-weight:800;margin:9px 0 5px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.home-bento-disclosure{margin-top:13px;border-top:1px solid var(--border);padding-top:10px}.home-bento-disclosure summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700}.home-bento-disclosure .tiny{font-size:13px}
+.home-birthday-list{display:grid;gap:8px;margin-top:12px}.home-birthday-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid #e0e4d6}.home-birthday-row:last-child{border:0}.home-text-link{border:0;background:transparent;padding:0;color:var(--text);cursor:pointer;font-size:15px;font-weight:700;text-align:left;overflow-wrap:anywhere}.home-text-link:hover{text-decoration:underline}
+.home-legacy-notes{margin:10px 0}.home-legacy-notes summary{cursor:pointer;font-weight:700}.home-legacy-notes p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1050px){.home-bento-grid{display:flex;flex-direction:column;align-items:stretch}.home-bento-column{display:contents}.home-bento-schedule{order:1}.teacher-tasks-home{order:2}.home-bento-attendance{order:3}.home-bento-finance{order:4}.home-bento-birthdays{order:5}}
+@media(max-width:600px){#mainCol[data-view="today"]{gap:12px}.home-bento-grid{gap:12px}.home-bento-card,#mainCol[data-view="today"] .teacher-tasks-home{padding:14px;border-radius:16px}.home-lesson-top{flex-wrap:wrap;gap:7px}.home-lesson-open{flex:1 1 190px;gap:9px}.home-lesson-actions,.home-lesson-row .lesson-carry-preview{margin-left:0}.home-attendance-row{flex-wrap:wrap}.home-attendance-actions{max-width:none;justify-content:flex-start}.home-metric{padding:9px 7px}.home-metric strong{font-size:23px}.home-metric span{font-size:12px}.home-bento-hero{padding:3px 0}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1614,328 +1660,127 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function groupLessonStatusLabel(lesson){
     return {done:'Проведено',scheduled:'Запланировано',cancelled:'Отменено'}[groupLessonStatus(lesson)];
   }
+
+  /* Home is a working desk: today's schedule and tasks first, totals underneath. */
   function renderToday(main) {
-    const today = todayISO();
-    const todaysAll = getIndividualLessons(l=>l.date===today)
-      .sort((a,b)=>a.time.localeCompare(b.time));
-    const todaysGroupAll = data.groupLessons
-      .filter(gl=>gl.date===today)
-      .sort((a,b)=>a.time.localeCompare(b.time));
-
-    const hero=document.createElement("div");
-    hero.className="day-hero";
-
-    const heroLeft=document.createElement("div");
-    const heroTitle=document.createElement("div");
-    heroTitle.className="day-hero-title";
-    heroTitle.textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
-    const heroSub=document.createElement("div");
-    heroSub.className="day-hero-sub";
-    const todayStatuses=[...todaysAll.map(l=>l.status||"scheduled"),...todaysGroupAll.map(groupLessonStatus)];
-    const totalEventsToday = todayStatuses.length;
-    const doneEventsToday = todayStatuses.filter(status=>status==="done").length;
-    heroSub.textContent = totalEventsToday
-      ? `${totalEventsToday} занятий сегодня · ${doneEventsToday} уже прошло`
-      : "Сегодня занятий нет";
-    heroLeft.appendChild(heroTitle);
-    heroLeft.appendChild(heroSub);
-    hero.appendChild(heroLeft);
-
-    if (totalEventsToday) {
-      const timeline=document.createElement("div");
-      timeline.className="day-timeline";
-      const track=document.createElement("div");
-      track.className="day-timeline-track";
-      timeline.appendChild(track);
-
-      const allEvents = [
-        ...todaysAll.map(l=>({time:l.time, status:l.status, name:l.makeupFor?makeupTitle(l):getStudent(l.studentId)?.name||"?", kind:"lesson", id:l.id})),
-        ...todaysGroupAll.map(gl=>({time:gl.time, status:groupLessonStatus(gl), name:getGroup(gl.groupId)?.name||"Группа", kind:"group", id:gl.id}))
-      ].filter(e=>e.status!=="cancelled" || true)
-       .sort((a,b)=>a.time.localeCompare(b.time));
-
-      const toMinutes = t => { const [h,m]=t.split(":").map(Number); return h*60+m; };
-      const minTime = Math.min(...allEvents.map(e=>toMinutes(e.time)), 8*60);
-      const maxTime = Math.max(...allEvents.map(e=>toMinutes(e.time)), 20*60);
-      const span = Math.max(maxTime-minTime, 60);
-
-      allEvents.forEach(e=>{
-        const pct = ((toMinutes(e.time)-minTime)/span)*100;
-        const dot=document.createElement("div");
-        dot.className="day-timeline-dot "+(e.status==="cancelled"?"cancelled":e.status);
-        dot.style.left=`${Math.min(Math.max(pct,2),98)}%`;
-        dot.title=`${e.time} — ${e.name}`;
-        dot.onclick = e.kind==="group"
-          ? ()=>{currentView="groupLessonDetail";currentGroupLessonId=e.id;render();}
-          : ()=>openLessonView(e.id);
-        timeline.appendChild(dot);
-      });
-
-      const firstLabel=document.createElement("div");
-      firstLabel.className="day-timeline-label";
-      firstLabel.style.left="2%";
-      firstLabel.textContent=allEvents[0].time;
-      const lastLabel=document.createElement("div");
-      lastLabel.className="day-timeline-label";
-      lastLabel.style.left="98%";
-      lastLabel.style.transform="translateX(-100%)";
-      lastLabel.textContent=allEvents[allEvents.length-1].time;
-      timeline.appendChild(firstLabel);
-      if (allEvents.length>1) timeline.appendChild(lastLabel);
-
-      hero.appendChild(timeline);
-    }
-
-    main.appendChild(hero);
-    main.appendChild(teacherTasksPanel());
-
-    const container=document.createElement("div");
-    container.className="home-grid";
-
-    const leftCol=document.createElement("div");
-    leftCol.className="home-left";
-
-    /* Заметки на неделю */
-    const notesCard=document.createElement("section");
-    notesCard.className="card accent-quiet";
-    const nh=document.createElement("div");
-    nh.className="card-header";
-    const nhLeft=document.createElement("div");
-    const ntitle=document.createElement("div");
-    ntitle.className="card-title";
-    ntitle.textContent="Заметки на неделю";
-    const nsub=document.createElement("div");
-    nsub.className="card-subtitle";
-    nsub.textContent="Планы, идеи, что не забыть ученикам и себе";
-    nhLeft.appendChild(ntitle);
-    nhLeft.appendChild(nsub);
-    const nTag=document.createElement("div");
-    nTag.className="tag";
-    nTag.innerHTML='<span class="tag-dot"></span><span>только ты это видишь</span>';
-    nh.appendChild(nhLeft);
-    nh.appendChild(nTag);
-    notesCard.appendChild(nh);
-
-    const notesArea=document.createElement("textarea");
-    notesArea.className="notes-area";
-    notesArea.value=data.weekNotes || "";
-    notesCard.appendChild(notesArea);
-
-    const nActions=document.createElement("div");
-    nActions.className="form-actions";
-    const btnSaveNotes=document.createElement("button");
-    btnSaveNotes.className="btn-secondary";
-    btnSaveNotes.textContent="Сохранить заметки";
-    btnSaveNotes.onclick=()=>{
-      data.weekNotes = notesArea.value;
-      save();
-    };
-    nActions.appendChild(btnSaveNotes);
-    notesCard.appendChild(nActions);
-
-    leftCol.appendChild(notesCard);
-
-    /* Уроки сегодня */
-    const todays = getIndividualLessons(l=>l.date===today && l.status!=="cancelled")
-      .sort((a,b)=>a.time.localeCompare(b.time));
-
-    const lessonsCard=document.createElement("section");
-    lessonsCard.className="card accent-orange";
-    const lHeader=document.createElement("div");
-    lHeader.className="card-header";
-    const lLeft=document.createElement("div");
-    const lEyebrow=document.createElement("span");
-    lEyebrow.className="eyebrow";
-    lEyebrow.textContent="СЕГОДНЯ";
-    const lTitle=document.createElement("div");
-    lTitle.className="card-title";
-    lTitle.textContent="Уроки сегодня";
-    const lSub=document.createElement("div");
-    lSub.className="card-subtitle";
-    lSub.textContent="Статусы, быстрые действия и переход к карточке урока";
-    lLeft.appendChild(lEyebrow);
-    lLeft.appendChild(lTitle);
-    lLeft.appendChild(lSub);
-    const lTag=document.createElement("div");
-    lTag.className="tag";
-    lTag.innerHTML='<span class="tag-dot"></span><span>фокус дня</span>';
-    lHeader.appendChild(lLeft);
-    lHeader.appendChild(lTag);
-    lessonsCard.appendChild(lHeader);
-
-    const list=document.createElement("div");
-    list.className="lesson-list";
-
-    if (!todays.length && !todaysGroupAll.length) {
-      const empty=document.createElement("div");
-      empty.className="empty-state";
-      empty.textContent="На сегодня уроков нет.";
-      list.appendChild(empty);
-    } else {
-      todaysGroupAll.forEach(gl=>{
-        const grp=getGroup(gl.groupId);
-        const row=document.createElement("div");
-        row.className="lesson-card";
-        row.style.cursor="pointer";
-        row.onclick=()=>{currentView="groupLessonDetail";currentGroupLessonId=gl.id;render();};
-        const top=document.createElement("div");
-        top.className="lesson-top";
-        const nameSpan=document.createElement("span");
-        nameSpan.className="lesson-name";
-        nameSpan.textContent="👪 "+(grp?grp.name:"Группа");
-        const timeSpan=document.createElement("span");
-        timeSpan.className="lesson-time";
-        timeSpan.textContent=gl.time;
-        top.appendChild(nameSpan);
-        top.appendChild(timeSpan);
-        row.appendChild(top);
-        const stateLabel=deskEl('div','tiny group-lesson-status',groupLessonStatusLabel(gl));
-        row.append(stateLabel);
-        const carry=lessonCarryover(gl,true,true);if(carry)row.append(carry);
-        list.appendChild(row);
-      });
-      todays.forEach(l=>list.appendChild(renderLessonCard(l)));
-    }
-
-    lessonsCard.appendChild(list);
-    leftCol.appendChild(lessonsCard);
-
-    /* Правая колонка */
-
-    const rightCol=document.createElement("div");
-    rightCol.className="home-right";
-
-    /* Карточка "Сегодня" */
-    const todayCard=document.createElement("section");
-    todayCard.className="card accent-quiet";
-    const tHeader=document.createElement("div");
-    tHeader.className="card-header";
-    const tLeft=document.createElement("div");
-    const tTitle=document.createElement("div");
-    tTitle.className="card-title";
-    tTitle.textContent="Сегодня";
-    const tSub=document.createElement("div");
-    tSub.className="card-subtitle";
-    tSub.textContent="Кратко по урокам на день";
-    tLeft.appendChild(tTitle);
-    tLeft.appendChild(tSub);
-    tHeader.appendChild(tLeft);
-    todayCard.appendChild(tHeader);
-
-    const totalToday = totalEventsToday;
-    const doneToday = doneEventsToday;
-    const cancelledToday = todayStatuses.filter(status=>status==="cancelled").length;
-    const plannedToday = todayStatuses.filter(status=>status==="scheduled").length;
-
-    const number=document.createElement("div");
-    number.className="summary-number";
-    number.textContent=totalToday;
-    todayCard.appendChild(number);
-
-    const sr1=document.createElement("div");
-    sr1.className="status-row summary-row";
-    sr1.innerHTML=`<span><span class="status-dot done"></span>Проведено</span><span>${doneToday}</span>`;
-    const sr2=document.createElement("div");
-    sr2.className="status-row summary-row";
-    sr2.innerHTML=`<span><span class="status-dot scheduled"></span>Запланировано</span><span>${plannedToday}</span>`;
-    const sr3=document.createElement("div");
-    sr3.className="status-row summary-row";
-    sr3.innerHTML=`<span><span class="status-dot cancelled"></span>Отменено</span><span>${cancelledToday}</span>`;
-
-    todayCard.appendChild(sr1);
-    todayCard.appendChild(sr2);
-    todayCard.appendChild(sr3);
-    rightCol.appendChild(todayCard);
-    rightCol.appendChild(unpaidLessonsPanel());
-    const makeups=makeupPendingPanel();if(makeups)rightCol.appendChild(makeups);
-
-    /* Дни рождения */
-    const upcomingBirthdays = getUpcomingBirthdays(3);
-    if (upcomingBirthdays.length) {
-      const bdayCard=document.createElement("section");
-      bdayCard.className="card accent-orange";
-      bdayCard.style.borderColor="var(--accent-soft)";
-      bdayCard.style.background="linear-gradient(180deg, var(--accent-soft) 0%, var(--card) 60%)";
-      const bHeader=document.createElement("div");
-      bHeader.className="card-header";
-      const bLeft=document.createElement("div");
-      const bTitle=document.createElement("div");
-      bTitle.className="card-title";
-      bTitle.textContent="🎂 Дни рождения";
-      const bSub=document.createElement("div");
-      bSub.className="card-subtitle";
-      bSub.textContent="Скоро или сегодня";
-      bLeft.appendChild(bTitle);
-      bLeft.appendChild(bSub);
-      bHeader.appendChild(bLeft);
-      bdayCard.appendChild(bHeader);
-
-      const bList=document.createElement("div");
-      bList.style.display="flex";
-      bList.style.flexDirection="column";
-      bList.style.gap="4px";
-
-      upcomingBirthdays.forEach(({student,daysUntil})=>{
-        const row=document.createElement("div");
-        row.style.display="flex";
-        row.style.justifyContent="space-between";
-        row.style.alignItems="center";
-        row.style.fontSize="12px";
-        row.style.padding="3px 0";
-        const label = daysUntil===0 ? "сегодня! 🎉" : daysUntil===1 ? "завтра" : `через ${daysUntil} дн.`;
-        row.innerHTML = `<strong>${student.name}</strong>`+
-          `<span class="tiny">${formatBirthdayShort(student.birthday)} • ${label}</span>`;
-        bList.appendChild(row);
-      });
-      bdayCard.appendChild(bList);
-      rightCol.appendChild(bdayCard);
-    }
-
-    /* Темы сегодня */
-    const topicsCard=document.createElement("section");
-    topicsCard.className="card accent-teal";
-    const h=document.createElement("div");
-    h.className="card-header";
-    const hLeft=document.createElement("div");
-    const tt=document.createElement("div");
-    tt.className="card-title";
-    tt.textContent="Темы сегодня";
-    const ts=document.createElement("div");
-    ts.className="card-subtitle";
-    ts.textContent="Кто и что проходит на занятии";
-    hLeft.appendChild(tt);
-    hLeft.appendChild(ts);
-    h.appendChild(hLeft);
-    topicsCard.appendChild(h);
-
-    const topicsList=document.createElement("div");
-    topicsList.className="topics-list";
-
-    if (!todays.length) {
-      const empty=document.createElement("div");
-      empty.className="empty-state";
-      empty.textContent="Сегодня тем нет — уроков нет.";
-      topicsList.appendChild(empty);
-    } else {
-      todays.forEach(l=>{
-        const st=getStudent(l.studentId);
-        const item=document.createElement("div");
-        item.className="topics-item";
-        const topicText = l.topic && l.topic.trim() ? l.topic.trim() : "Тема ещё не заполнена";
-        item.innerHTML =
-          `<strong>${l.time}</strong> • ${st?st.name:"—"}<br>`+
-          `<span class="tiny">${topicText}</span>`;
-        topicsList.appendChild(item);
-      });
-    }
-
-    topicsCard.appendChild(topicsList);
-    rightCol.appendChild(topicsCard);
-
-    container.appendChild(leftCol);
-    container.appendChild(rightCol);
-    main.appendChild(container);
+    const today=financeToday(),events=[
+      ...getIndividualLessons(l=>l.date===today).map(lesson=>({lesson,group:false,status:lesson.status||'scheduled'})),
+      ...data.groupLessons.filter(l=>l.date===today).map(lesson=>({lesson,group:true,status:groupLessonStatus(lesson)}))
+    ].sort((a,b)=>String(a.lesson.time||'').localeCompare(String(b.lesson.time||''))||Number(a.group)-Number(b.group));
+    const done=events.filter(e=>e.status==='done').length,cancelled=events.filter(e=>e.status==='cancelled').length,planned=events.length-done-cancelled;
+    const hero=deskEl('div','home-bento-hero'),date=deskEl('div');
+    date.append(deskEl('h1','home-bento-date',new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(today+'T12:00:00Z'))));
+    date.append(deskEl('p','home-bento-muted',events.length?'Проведено '+done+' из '+(events.length-cancelled)+' · Осталось '+planned+(cancelled?' · Отменено '+cancelled:''):'Сегодня занятий нет'));
+    hero.append(date);main.append(hero);
+    const grid=deskEl('div','home-bento-grid'),left=deskEl('div','home-bento-column'),right=deskEl('div','home-bento-column'),schedule=deskEl('section','card home-bento-card home-bento-schedule'),head=deskEl('div','home-bento-head');
+    const title=deskEl('div');title.append(deskEl('h2','teacher-bento-title','Расписание на сегодня'));
+    head.append(title,deskButton('Календарь',()=>{currentView='calendar';render();},'btn-chip'));schedule.append(head);
+    if(events.length){const list=deskEl('div','home-lesson-list');events.forEach(e=>list.append(homeLessonRow(e)));schedule.append(list);}
+    else schedule.append(deskEl('p','home-bento-empty','На сегодня уроков нет.'));
+    left.append(schedule,homeAttendanceCard(today));right.append(teacherTasksPanel(),homeUnpaidCard(),homeBirthdaysCard(today));grid.append(left,right);main.append(grid);
   }
+  function homeLessonRow({lesson:l,group,status}){
+    const st=group?null:getStudent(l.studentId),name=group?(getGroup(l.groupId)?.name||'Группа'):(st?.name||'Ученик');
+    const open=()=>{if(group){currentGroupLessonId=l.id;currentView='groupLessonDetail';render();}else openLessonView(l.id);};
+    const row=deskEl('article','home-lesson-row '+status),top=deskEl('div','home-lesson-top'),link=deskButton('',open,'home-lesson-open');
+    link.setAttribute('aria-label','Открыть занятие: '+name+' '+(l.time||''));
+    const time=deskEl('strong','home-lesson-time',l.time||'—'),body=deskEl('span','home-lesson-body');
+    body.append(deskEl('strong','home-lesson-name',name),deskEl('span','home-lesson-kind',group?'Групповое':l.makeupFor?'Отработка':'Индивидуальное'));
+    if(l.topic?.trim())body.append(deskEl('span','home-lesson-topic',l.topic));link.append(time,body);
+    const badge=deskEl('span','home-status '+status,status==='done'?'Проведено':status==='cancelled'?'Отменено':'По расписанию');top.append(link,badge);row.append(top);
+    if(status==='scheduled'){const carry=lessonCarryover(l,group,true);if(carry)row.append(carry);}
+    const actions=deskEl('div','home-lesson-actions');
+    if(status==='cancelled'){actions.append(deskButton('Изменить отмену',()=>cancellationDialog(l,group),'btn-chip'));}
+    else if(group){if(status!=='done')actions.append(deskButton('Отметить посещаемость',open,'btn-chip'));}
+    else{
+      if(status!=='done')actions.append(deskButton('Был урок',()=>setLessonStatus(l.id,'done'),'btn-chip primary'));
+      const more=deskEl('details','home-lesson-more');more.append(deskEl('summary','','Действия'));
+      const menu=deskEl('div','home-lesson-menu');
+      menu.append(deskButton('Напомнить',()=>sendLessonReminder(l,st),'btn-chip'),deskButton('Д/з',()=>sendHomework(l,st),'btn-chip'),deskButton('Отмена / перенос',()=>cancellationDialog(l,false),'btn-chip danger'));more.append(menu);actions.append(more);
+    }
+    if(actions.childNodes.length)row.append(actions);return row;
+  }
+  function homeUnpaidCard(){
+    const report=unpaidLessonRows(),card=deskEl('section','card home-bento-card home-bento-finance');
+    card.append(deskEl('h2','teacher-bento-title','Неоплаченные занятия'),deskEl('strong','home-bento-value',financeMoney(report.total/100)),deskEl('p','home-bento-muted',report.rows.length?'Занятий с остатком: '+report.rows.length+' · Учеников: '+new Set(report.rows.map(r=>r.student.id)).size:'Нет занятий с остатком к оплате'));
+    if(report.missing.length)card.append(deskEl('p','home-attention-note','Не указана цена: '+report.missing.length+' учеников'));
+    if(report.rows.length||report.missing.length){
+      const detail=deskEl('details','home-bento-disclosure'),old=unpaidLessonsPanel();
+      detail.append(deskEl('summary','','Кто и сколько должен'));
+      // Preserve the receipt actions and calculation scope, without duplicating the summary.
+      old.querySelector('.card-title')?.remove();old.querySelector('.unpaid-summary')?.remove();
+      for(const node of [...old.childNodes])detail.append(node);
+      card.append(detail);
+    }
+    return card;
+  }
+  function homeBirthdaysCard(today){
+    const card=deskEl('section','card home-bento-card home-bento-birthdays'),list=deskEl('div','home-birthday-list');
+    card.append(deskEl('h2','teacher-bento-title','Дни рождения'),deskEl('p','home-bento-muted','Ближайшие 7 дней'));
+    const start=new Date(today+'T00:00:00Z'),year=start.getUTCFullYear(),birthdays=data.students.filter(s=>s.birthday).map(student=>{
+      const parts=String(student.birthday).split('-'),month=Number(parts[1]),day=Number(parts[2]);if(!month||!day)return null;
+      let d=new Date(Date.UTC(year,month-1,day));if(d<start)d=new Date(Date.UTC(year+1,month-1,day));
+      return{student,daysUntil:Math.round((d-start)/86400000)};
+    }).filter(x=>x&&x.daysUntil>=0&&x.daysUntil<=7).sort((a,b)=>a.daysUntil-b.daysUntil);
+    if(!birthdays.length)card.append(deskEl('p','home-bento-empty','Ближайших именинников нет.'));
+    else{birthdays.forEach(({student,daysUntil})=>{const row=deskEl('div','home-birthday-row');row.append(deskButton(student.name,()=>openStudentView(student.id),'home-text-link'),deskEl('span','home-bento-muted',daysUntil===0?'Сегодня':daysUntil===1?'Завтра':formatBirthdayShort(student.birthday)+' · через '+daysUntil+' дн.'));list.append(row);});card.append(list);}
+    return card;
+  }
+  function homeAttendanceOpen(type='all'){
+    cancellationMonth=financeToday().slice(0,7);cancellationOpen('all','all',type);
+  }
+  function homeAttendanceWork(){
+    // Outstanding issues survive the month boundary. A cancelled makeup is
+    // represented by the underlying absence, not by a duplicate action.
+    const waiting=[],assigned=[];
+    for(const {groupLesson,attendance,lesson} of makeupRows()){
+      if(attendance.present!==false)continue;
+      const item={kind:'makeup',lesson:groupLesson,attendance,makeup:lesson,name:getStudent(attendance.studentId)?.name||'Ученик',context:getGroup(groupLesson.groupId)?.name||'Группа',date:groupLesson.date,time:groupLesson.time||''};
+      (lesson?assigned:waiting).push(item);
+    }
+    for(const [items,group] of [[getIndividualLessons(),false],[data.groupLessons,true]])for(const l of items){
+      if(l.status!=='cancelled'||l.cancellation?.followup!=='pending'||l.cancelledWithGroup||l.makeupFor)continue;
+      waiting.push({kind:'cancel',lesson:l,group,name:(group?getGroup(l.groupId)?.name:getStudent(l.studentId)?.name)||'Занятие',context:group?'Отмена группы':'Отмена урока',date:l.date,time:l.time||''});
+    }
+    waiting.sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));
+    assigned.sort((a,b)=>(a.makeup.date+' '+a.makeup.time).localeCompare(b.makeup.date+' '+b.makeup.time));
+    return{waiting,assigned};
+  }
+  function homeAttendanceRow(item,today){
+    const assigned=!!item.makeup,row=deskEl('article','home-attendance-row'),body=deskEl('div','home-attendance-body');
+    body.append(deskEl('strong','home-attendance-name',item.name),deskEl('span','home-bento-muted',(item.context||'')+' · '+(item.kind==='makeup'?'пропуск ':'отмена ')+homeShortDate(item.date)));
+    const status=item.kind==='cancel'?'Ожидает переноса':assigned?'Отработка назначена':'Ожидает отработки';
+    body.append(deskEl('span','home-status '+(assigned?'assigned':'waiting'),status));
+    if(assigned)body.append(deskEl('span','home-attendance-date'+(item.makeup.date<today?' overdue':''),homeShortDate(item.makeup.date)+' · '+(item.makeup.time||'')+(item.makeup.date<today?' · нужно отметить':'')));
+    const actions=deskEl('div','home-attendance-actions');
+    if(item.kind==='cancel')actions.append(deskButton('Назначить дату',()=>cancellationDialog(item.lesson,item.group),'btn-chip'));
+    else if(assigned)actions.append(deskButton('Открыть',()=>openLessonView(item.makeup.id),'btn-chip'),deskButton('Перенести',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip'));
+    else actions.append(deskButton('Назначить',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip primary'));
+    row.append(body,actions);return row;
+  }
+  function homeShortDate(value){
+    const d=new Date(String(value)+'T12:00:00Z');if(Number.isNaN(d.getTime()))return value||'—';
+    return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:String(value).slice(0,4)!==financeToday().slice(0,4)?'numeric':undefined,timeZone:'UTC'}).format(d);
+  }
+  function homeAttendanceCard(today){
+    const month=today.slice(0,7),stats=cancellationEntries(month),work=homeAttendanceWork(),card=deskEl('section','card home-bento-card home-bento-attendance'),head=deskEl('div','home-bento-head'),label=deskEl('div');
+    label.append(deskEl('h2','teacher-bento-title','Отмены и пропуски'),deskEl('span','home-bento-muted',new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'))));
+    head.append(label,deskButton('Отчёт за месяц',()=>homeAttendanceOpen(),'btn-chip'));card.append(head);
+    const metrics=deskEl('div','home-attendance-metrics');
+    for(const [name,value,type] of [['Отменено уроков',stats.cancelled,'cancel'],['Пропуски детей',stats.absences,'absence'],['Переносы',stats.moves,'move']]){
+      const cell=deskButton('',()=>homeAttendanceOpen(type),'home-metric');cell.append(deskEl('strong','',String(value)),deskEl('span','',name));metrics.append(cell);
+    }
+    card.append(metrics);
+    const absent=stats.rows.filter(r=>r.kind==='absence'),closed=deskEl('div','home-attendance-closed');closed.append(deskEl('span','home-bento-muted','Из пропусков:'));
+    const noMakeup=absent.filter(r=>!r.attendance.makeupRequested).length,completed=absent.filter(r=>r.completed).length;
+    closed.append(deskButton('Без отработки · '+noMakeup,()=>homeAttendanceOpen('noMakeup'),'home-closed-chip'),deskButton('Отработано · '+completed,()=>homeAttendanceOpen('madeUp'),'home-closed-chip good'));card.append(closed);
+    const workHead=deskEl('div','home-bento-workhead');workHead.append(deskEl('h3','','Незакрытые вопросы'),deskEl('span','home-bento-muted','За все месяцы'));card.append(workHead);
+    const counts=deskEl('div','home-attendance-counts');counts.append(deskEl('span','home-status waiting','Без даты: '+work.waiting.length),deskEl('span','home-status assigned','Назначено: '+work.assigned.length));card.append(counts);
+    if(!work.waiting.length&&!work.assigned.length)card.append(deskEl('p','home-bento-empty','Нет отработок и переносов, требующих внимания.'));
+    else{const list=deskEl('div','home-attendance-list');[...work.waiting,...work.assigned].forEach(item=>list.append(homeAttendanceRow(item,today)));card.append(list);}
+    return card;
+  }
+
 
   function buildTodayTasks(todays) {
     const tasks=[];
@@ -4723,6 +4568,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     block.appendChild(tzRow);
     card.appendChild(block);
 
+    if(String(data.weekNotes||'').trim()){const oldNotes=deskEl('details','form-section home-legacy-notes');oldNotes.append(deskEl('summary','','Архив прежних заметок на неделю'),deskEl('p','',data.weekNotes));card.append(oldNotes);}
+
     /* Блок: резервное копирование */
     const backup=document.createElement("div");
     backup.className="form-section";
@@ -4999,7 +4846,7 @@ function deskStudentBento(main){
 
 let deskJournalFrom='',deskJournalTo='';
 function renderJournal(main){const page=deskPage(main,'Журнал','Темы, оценки, домашние задания и заметки','История маленьких шагов');const filters=deskEl('div','form-row-inline');const sel=deskEl('select','form-select');sel.setAttribute('aria-label','Ученик');sel.append(new Option('Все ученики','all'));data.students.forEach(s=>sel.append(new Option(s.name,String(s.id))));sel.value=journalFilterStudentId;const start=deskEl('input','form-input'),end=deskEl('input','form-input');start.type=end.type='date';start.value=deskJournalFrom;end.value=deskJournalTo;[[sel,'Ученик'],[start,'С даты'],[end,'По дату']].forEach(([field,title])=>{const label=deskEl('label');label.append(deskEl('span','form-label',title),field);filters.append(label);});page.append(filters);const list=deskEl('div','desk-journal-list');list.style.marginTop='20px';page.append(list);function fill(){journalFilterStudentId=sel.value;deskJournalFrom=start.value;deskJournalTo=end.value;list.replaceChildren();if(start.value&&end.value&&start.value>end.value){const warning=deskEl('div','empty-state','Начальная дата должна быть раньше конечной.');warning.setAttribute('role','alert');list.append(warning);return;}const rows=[];data.students.filter(s=>sel.value==='all'||String(s.id)===sel.value).forEach(st=>getLessonsByStudent(st.id).filter(l=>(!start.value||l.date>=start.value)&&(!end.value||l.date<=end.value)).forEach(l=>rows.push({st,l})));data.students.filter(s=>sel.value==='all'||String(s.id)===sel.value).forEach(st=>{const group=getGroupForStudent(st.id);if(!group)return;data.groupLessons.filter(l=>l.groupId===group.id&&(!start.value||l.date>=start.value)&&(!end.value||l.date<=end.value)).forEach(gl=>{const attendance=(gl.attendance||[]).find(a=>a.studentId===st.id);rows.push({st,groupLesson:true,l:{...gl,status:gl.status==='cancelled'?'cancelled':attendance?.makeupRequested?'absent':attendance?.present===true?'done':attendance?.present===false?'cancelled':'scheduled',gradeLesson:attendance?.gradeLesson??gl.gradeLesson,gradeHW:attendance?.gradeHW??gl.gradeHW,comment:[gl.comment,attendance?.comment].filter(Boolean).join('\n')}});});});rows.sort((a,b)=>(b.l.date+' '+b.l.time).localeCompare(a.l.date+' '+a.l.time));if(!rows.length)list.append(deskEl('div','empty-state','За выбранный период занятий нет.'));rows.forEach(({st,l,groupLesson})=>{const entry=deskEl('article','desk-journalentry');const top=deskEl('div','desk-journalheading');top.append(deskEl('span','tiny',`${l.date} · ${l.time} · ${st.name}`),deskEl('span','desk-pill '+(l.status==='done'?'good':''),l.status==='done'?'Проведён':l.status==='cancelled'?'Отменён':l.status==='absent'?'Пропуск с отработкой':'Запланирован'));entry.append(top,deskEl('div','desk-journal-title',(l.makeupFor?'Отработка · ':'')+(l.topic||'Тема не указана')));const details=deskEl('details');details.append(deskEl('summary','','Домашнее задание, оценки и комментарии'));const body=deskEl('div','desk-contacts');body.style.paddingTop='14px';body.append(deskEl('div','tiny','Д/з: '+(l.hw||'Не задано')),deskEl('div','tiny',`Оценка за урок: ${l.gradeLesson??'—'} · За Д/з: ${l.gradeHW??'—'}`));[l.commentLesson&&'Урок: '+l.commentLesson,l.commentHW&&'Д/з: '+l.commentHW,l.comment].filter(Boolean).forEach(t=>body.append(deskEl('div','tiny',t)));body.append(deskButton('Открыть занятие ↗',()=>{if(groupLesson){currentView='groupLessonDetail';currentGroupLessonId=l.id;render();}else openLessonView(l.id);},'btn-chip small'));details.append(body);entry.append(details);list.append(entry);});}sel.onchange=start.onchange=end.onchange=fill;fill();}
-function deskDecorate(){document.querySelectorAll('.desk-dialog').forEach(d=>d.remove());mainCol.dataset.view=currentView;document.querySelectorAll('.nav-btn').forEach(b=>{const parent={student:'students',editStudent:'students',lesson:'today',groupDetail:'groups',groupLessonDetail:'groups',planDetail:'plans',subscriptionEdit:'subscriptions'};const active=b.dataset.view===(parent[currentView]||currentView);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(currentView==='student')deskStudentBento(mainCol);if(currentView!=='today'){const c=mainCol.querySelector(':scope > .card');if(c){c.classList.add('desk-page');const h=c.querySelector(':scope > .card-header');if(h)h.classList.add('desk-hero');}}if(currentView==='today'){const left=mainCol.querySelector('.home-left'),right=mainCol.querySelector('.home-right');if(left&&right){const notes=left.firstElementChild;right.append(notes);const summary=right.firstElementChild;summary.classList.add('desk-summary');mainCol.insertBefore(summary,mainCol.querySelector('.home-grid'));right.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.card-title')?.textContent==='Темы сегодня')c.remove();});}}if(currentView==='plans'){mainCol.querySelectorAll('.student-card').forEach((item,i)=>{item.classList.add('tone-'+i%3);const cover=deskEl('div','desk-bookcover');const name=item.querySelector('.student-name')?.textContent||'Курс';cover.textContent=name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();item.prepend(cover);deskActivate(item,item.onclick);});}if(currentView==='planDetail'){mainCol.querySelectorAll('.student-card').forEach((item,i)=>{const wrap=deskEl('details','desk-planlesson');const title=item.querySelector('.student-name')?.textContent||`Урок ${i+1}`;wrap.append(deskEl('summary','',title));item.replaceWith(wrap);wrap.append(item);});}if(currentView==='subscriptions'){mainCol.querySelectorAll('.subs-table-row').forEach((row,i)=>{const labels=['Ученик','Оплачено / цена','Прошли / всего','Осталось занятий','Статус / действия'];[...row.children].forEach((c,j)=>c.dataset.label=labels[j]);const st=data.students.filter(s=>s.paymentMode!=='perLesson')[i];if(st){const stats=getSubscriptionStats(st.id);if(stats.total>0){const meter=deskEl('div','desk-meter');const fill=deskEl('span');fill.style.width=Math.min(100,Math.max(0,stats.remaining/stats.total*100))+'%';meter.append(fill);row.children[3].append(meter);}}});}if(currentView==='settings'){const area=mainCol.querySelector('textarea');if(area){const tools=deskEl('div','desk-settings-tools');tools.append(deskButton('Скачать резервную копию',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=deskEl('a');link.href=url;link.download='teacher-desk-backup-'+todayISO()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));const input=deskEl('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.onchange=async()=>{const file=input.files[0];if(!file)return;try{const text=await file.text();JSON.parse(text);area.value=text;area.focus();}catch(e){alert('Не удалось прочитать JSON. Выберите резервную копию кабинета.');}input.value='';};tools.append(deskButton('Выбрать файл для импорта',()=>input.click()),input);area.parentElement.before(tools);}}mainCol.querySelectorAll('.form-input,.form-select,textarea').forEach((f,i)=>{const label=f.closest('.form-row')?.querySelector('.form-label');if(label&&!f.id){f.id='desk-field-'+i;f.setAttribute('aria-label',label.textContent);}});mainCol.querySelectorAll('.lesson-card').forEach(el=>{if(el.onclick)deskActivate(el,el.onclick);});}
+function deskDecorate(){document.querySelectorAll('.desk-dialog').forEach(d=>d.remove());mainCol.dataset.view=currentView;document.querySelectorAll('.nav-btn').forEach(b=>{const parent={student:'students',editStudent:'students',lesson:'today',groupDetail:'groups',groupLessonDetail:'groups',planDetail:'plans',subscriptionEdit:'subscriptions'};const active=b.dataset.view===(parent[currentView]||currentView);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(currentView==='student')deskStudentBento(mainCol);if(currentView!=='today'){const c=mainCol.querySelector(':scope > .card');if(c){c.classList.add('desk-page');const h=c.querySelector(':scope > .card-header');if(h)h.classList.add('desk-hero');}}if(currentView==='plans'){mainCol.querySelectorAll('.student-card').forEach((item,i)=>{item.classList.add('tone-'+i%3);const cover=deskEl('div','desk-bookcover');const name=item.querySelector('.student-name')?.textContent||'Курс';cover.textContent=name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();item.prepend(cover);deskActivate(item,item.onclick);});}if(currentView==='planDetail'){mainCol.querySelectorAll('.student-card').forEach((item,i)=>{const wrap=deskEl('details','desk-planlesson');const title=item.querySelector('.student-name')?.textContent||`Урок ${i+1}`;wrap.append(deskEl('summary','',title));item.replaceWith(wrap);wrap.append(item);});}if(currentView==='subscriptions'){mainCol.querySelectorAll('.subs-table-row').forEach((row,i)=>{const labels=['Ученик','Оплачено / цена','Прошли / всего','Осталось занятий','Статус / действия'];[...row.children].forEach((c,j)=>c.dataset.label=labels[j]);const st=data.students.filter(s=>s.paymentMode!=='perLesson')[i];if(st){const stats=getSubscriptionStats(st.id);if(stats.total>0){const meter=deskEl('div','desk-meter');const fill=deskEl('span');fill.style.width=Math.min(100,Math.max(0,stats.remaining/stats.total*100))+'%';meter.append(fill);row.children[3].append(meter);}}});}if(currentView==='settings'){const area=mainCol.querySelector('textarea');if(area){const tools=deskEl('div','desk-settings-tools');tools.append(deskButton('Скачать резервную копию',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=deskEl('a');link.href=url;link.download='teacher-desk-backup-'+todayISO()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));const input=deskEl('input');input.type='file';input.accept='.json,application/json';input.hidden=true;input.onchange=async()=>{const file=input.files[0];if(!file)return;try{const text=await file.text();JSON.parse(text);area.value=text;area.focus();}catch(e){alert('Не удалось прочитать JSON. Выберите резервную копию кабинета.');}input.value='';};tools.append(deskButton('Выбрать файл для импорта',()=>input.click()),input);area.parentElement.before(tools);}}mainCol.querySelectorAll('.form-input,.form-select,textarea').forEach((f,i)=>{const label=f.closest('.form-row')?.querySelector('.form-label');if(label&&!f.id){f.id='desk-field-'+i;f.setAttribute('aria-label',label.textContent);}});mainCol.querySelectorAll('.lesson-card').forEach(el=>{if(el.onclick)deskActivate(el,el.onclick);});}
 Object.entries(deskIconPaths).forEach(([key])=>{const icon=document.querySelector(`.nav-btn[data-view="${key==='sun'?'today':key}"] .icon`);if(icon)icon.replaceChildren(deskIcon(key));});
 
 /* Payments and subscription cycles */
@@ -5588,7 +5435,7 @@ function studentMonthSchedule(st,panel){
 /* Cancellation records stay on their lesson; moving it preserves payment source IDs. */
 const cancelByLabels={teacher:'Я',student:'Ученик / родители',unknown:'Не указано'};
 const cancelReasonLabels={illness:'Болезнь',trip:'Поездка',schedule:'Изменение планов',teacher:'Причина у преподавателя',other:'Другое',unknown:'Не указана'};
-let cancellationMonth='',cancellationStudent='all',cancellationGroup='all';
+let cancellationMonth='',cancellationStudent='all',cancellationGroup='all',cancellationType='all';
 function cancellationFields(value={},suffix=''){
  const by=groupSelect('Кто отменил'+suffix,[['','Выбери'],...Object.entries(cancelByLabels)],value.by||''),reason=groupSelect('Причина'+suffix,[['','Выбери'],...Object.entries(cancelReasonLabels)],value.reason||''),note=groupField('Пояснение'+suffix,'textarea',value.note||'');
  const box=deskEl('div','cancellation-fields');box.append(by.wrap,reason.wrap,note.wrap);
@@ -5659,14 +5506,15 @@ function cancellationEntries(month,student='all',groupFilter='all'){
  getIndividualLessons().forEach(l=>add(l,false));data.groupLessons.forEach(l=>add(l,true));
  return{rows:rows.sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time)),total:slots.size,done:done.size,scheduled:scheduled.size,cancelled:cancelled.size,absences:rows.filter(r=>r.kind==='absence').length,moves:rows.filter(r=>r.kind==='move').length,pending:rows.filter(r=>r.pending).length};
 }
-function cancellationOpen(student='all',group='all'){cancellationStudent=String(student);cancellationGroup=String(group);currentView='cancellations';render();}
+function cancellationOpen(student='all',group='all',type='all'){cancellationStudent=String(student);cancellationGroup=String(group);cancellationType=type;currentView='cancellations';render();}
+function cancellationRowMatchesType(r,type){return type==='all'||type==='pending'&&r.pending||type==='noMakeup'&&r.kind==='absence'&&!r.attendance.makeupRequested||type==='madeUp'&&r.kind==='absence'&&r.completed||type==='assigned'&&r.kind==='absence'&&!!r.makeup&&!r.completed||type===r.kind;}
 function renderCancellations(main){
- const page=deskPage(main,'Отмены и пропуски','Отмена всей группы, пропуск ребёнка и перенос считаются отдельно','Посещаемость'),tools=deskEl('div','desk-toolbar'),month=groupField('Месяц отчёта','month',cancellationMonth||financeToday().slice(0,7)),student=groupSelect('Ученик',[['all','Все ученики'],...data.students.map(s=>[String(s.id),s.name])],cancellationStudent),group=groupSelect('Группа',[['all','Все группы и индивидуальные'],...data.groups.map(g=>[String(g.id),g.name])],cancellationGroup),type=groupSelect('Показать',[['all','Все события'],['cancel','Отменённые уроки'],['absence','Пропуски детей'],['move','Переносы'],['pending','Ожидают даты']], 'all'),by=groupSelect('Кто отменил',[['all','Все'],...Object.entries(cancelByLabels)],'all'),reason=groupSelect('Причина',[['all','Все причины'],...Object.entries(cancelReasonLabels)],'all');tools.append(month.wrap,student.wrap,group.wrap,type.wrap,by.wrap,reason.wrap);page.append(tools);
+ const page=deskPage(main,'Отмены и пропуски','Отмена всей группы, пропуск ребёнка и перенос считаются отдельно','Посещаемость'),tools=deskEl('div','desk-toolbar'),month=groupField('Месяц отчёта','month',cancellationMonth||financeToday().slice(0,7)),student=groupSelect('Ученик',[['all','Все ученики'],...data.students.map(s=>[String(s.id),s.name])],cancellationStudent),group=groupSelect('Группа',[['all','Все группы и индивидуальные'],...data.groups.map(g=>[String(g.id),g.name])],cancellationGroup),type=groupSelect('Показать',[['all','Все события'],['cancel','Отменённые уроки'],['absence','Пропуски детей'],['noMakeup','Пропуски без отработки'],['madeUp','Отработано'],['assigned','Отработка назначена'],['move','Переносы'],['pending','Ожидают даты']], cancellationType),by=groupSelect('Кто отменил',[['all','Все'],...Object.entries(cancelByLabels)],'all'),reason=groupSelect('Причина',[['all','Все причины'],...Object.entries(cancelReasonLabels)],'all');tools.append(month.wrap,student.wrap,group.wrap,type.wrap,by.wrap,reason.wrap);page.append(tools);
  const summary=deskEl('div','cancellation-summary'),list=deskEl('div','cancellation-list');page.append(summary,deskEl('p','tiny','Всего в расписании — уникальные занятия месяца, включая отменённые и перенесённые из этого месяца. Проведено считается по отметкам. У старых переносов исходная дата не сохранялась: они не включены в число переносов. Суммы дохода здесь не пересчитываются.'),list);
- function draw(){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month.input.value))return;cancellationMonth=month.input.value;cancellationStudent=student.input.value;cancellationGroup=group.input.value;const stats=cancellationEntries(cancellationMonth,cancellationStudent,cancellationGroup);summary.replaceChildren();[['Всего в расписании',stats.total],['Проведено',stats.done],['Запланировано / не отмечено',stats.scheduled],['Отменено уроков',stats.cancelled],['Пропуски детей',stats.absences],['Переносы',stats.moves],['Ожидают даты',stats.pending]].forEach(([title,n])=>{const card=deskEl('div','form-section');card.append(deskEl('strong','',String(n)),deskEl('div','',title));summary.append(card);});
-  list.replaceChildren();const rows=stats.rows.filter(r=>(type.input.value==='all'||type.input.value==='pending'&&r.pending||type.input.value===r.kind)&&(by.input.value==='all'||(r.details.by||'unknown')===by.input.value)&&(reason.input.value==='all'||(r.details.reason||'unknown')===reason.input.value));
+ function draw(){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month.input.value))return;cancellationMonth=month.input.value;cancellationStudent=student.input.value;cancellationGroup=group.input.value;cancellationType=type.input.value;const stats=cancellationEntries(cancellationMonth,cancellationStudent,cancellationGroup);summary.replaceChildren();[['Всего в расписании',stats.total],['Проведено',stats.done],['Запланировано / не отмечено',stats.scheduled],['Отменено уроков',stats.cancelled],['Пропуски детей',stats.absences],['Переносы',stats.moves],['Ожидают даты',stats.pending]].forEach(([title,n])=>{const card=deskEl('div','form-section');card.append(deskEl('strong','',String(n)),deskEl('div','',title));summary.append(card);});
+  list.replaceChildren();const rows=stats.rows.filter(r=>cancellationRowMatchesType(r,type.input.value)&&(by.input.value==='all'||(r.details.by||'unknown')===by.input.value)&&(reason.input.value==='all'||(r.details.reason||'unknown')===reason.input.value));
   if(!rows.length)list.append(deskEl('div','empty-state','По этим фильтрам событий нет.'));
-  rows.forEach(r=>{const card=deskEl('article','form-section cancellation-row');card.append(deskEl('strong','',r.date+' · '+r.time+' · '+(r.name||'Ученик')),deskEl('div','',r.kind==='cancel'?'Урок отменён':r.kind==='move'?'Перенос на '+r.toDate+' · '+r.toTime:r.completed?'Пропуск · отработка проведена':r.makeup?'Пропуск · отработка '+r.makeup.date+' '+r.makeup.time:r.pending?'Пропуск · ожидает отработки':'Пропуск без отработки'),deskEl('p','tiny',(cancelByLabels[r.details.by||'unknown'])+' · '+cancelReasonLabels[r.details.reason||'unknown']+(r.details.note?' · '+r.details.note:'')));
+  rows.forEach(r=>{const card=deskEl('article','form-section cancellation-row');card.append(deskEl('strong','',r.date+' · '+r.time+' · '+(r.name||'Ученик')),deskEl('div','',r.kind==='cancel'?(r.pending?'Урок отменён · ожидает переноса':'Урок отменён · без переноса'):r.kind==='move'?'Перенос на '+r.toDate+' · '+r.toTime:r.completed?'Пропуск · отработано':r.makeup?'Пропуск · отработка назначена: '+r.makeup.date+' '+r.makeup.time:r.pending?'Пропуск · ожидает отработки':'Пропуск без отработки'),deskEl('p','tiny',(cancelByLabels[r.details.by||'unknown'])+' · '+cancelReasonLabels[r.details.reason||'unknown']+(r.details.note?' · '+r.details.note:'')));
    if(r.kind==='cancel'&&r.pending)card.append(deskButton('Назначить новую дату',()=>cancellationDialog(r.lesson,r.group),'btn-main'));
    if(r.kind==='absence'&&r.attendance.makeupRequested&&!r.completed)card.append(deskButton(r.makeup?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(r.lesson.id,r.attendance.studentId),'btn-main'));
    card.append(deskButton('Открыть занятие',()=>{if(r.group){currentGroupLessonId=r.lesson.id;currentView='groupLessonDetail';render();}else openLessonView(r.lesson.id);},'btn-chip'));list.append(card);
@@ -5675,7 +5523,6 @@ function renderCancellations(main){
  [month,student,group,type,by,reason].forEach(x=>x.input.onchange=draw);draw();
 }
 function cancellationDecorate(){
- if(currentView==='today'){const stats=cancellationEntries(financeToday().slice(0,7)),box=deskEl('section','form-section cancellation-home');box.append(deskEl('strong','','Отмены и пропуски за месяц'),deskEl('p','tiny','Отменено уроков: '+stats.cancelled+' · пропуски детей: '+stats.absences+' · переносы: '+stats.moves+' · ожидают даты: '+stats.pending),deskButton('Посмотреть отчёт',()=>cancellationOpen(),'btn-chip'));mainCol.append(box);}
  if(currentView==='student')mainCol.querySelector('.desk-hero')?.append(deskButton('Отмены и пропуски',()=>cancellationOpen(currentStudentId),'btn-chip'));
  if(currentView==='groupDetail')mainCol.prepend(deskButton('Отмены и пропуски группы',()=>cancellationOpen('all',currentGroupId),'btn-chip'));
 }
