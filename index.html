@@ -1081,6 +1081,56 @@
 @media(max-width:600px){#mainCol[data-view="today"]{gap:12px}.home-bento-grid{gap:12px}.home-bento-card,#mainCol[data-view="today"] .teacher-tasks-home{padding:14px;border-radius:16px}.home-lesson-top{flex-wrap:wrap;gap:7px}.home-lesson-open{flex:1 1 190px;gap:9px}.home-lesson-actions,.home-lesson-row .lesson-carry-preview{margin-left:0}.home-attendance-row{flex-wrap:wrap}.home-attendance-actions{max-width:none;justify-content:flex-start}.home-metric{padding:9px 7px}.home-metric strong{font-size:23px}.home-metric span{font-size:12px}.home-bento-hero{padding:3px 0}}
 </style>
 
+
+<style>
+/* Lesson workspace: same visual system as the student and home bento pages. */
+.lesson-bento-editor.form-section{background:transparent!important;border:0;padding:0;margin:0;box-shadow:none;min-width:0}
+.lesson-bento-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:16px;min-width:0}
+.lesson-bento-column,.lesson-child-column{display:grid;align-content:start;gap:16px;min-width:0}
+.lesson-bento-editor .teacher-bento-card,.lesson-bento-editor .teacher-tasks-card{border-radius:18px;padding:18px;min-width:0}
+.lesson-bento-material{background:#fffcf8}.lesson-bento-grades{background:#fffcf8}.lesson-bento-next{background:#f8ede3}.lesson-bento-timing{background:#fffcf8}.lesson-bento-payment{background:var(--teal-soft);border-color:#d6dfcd}
+.lesson-bento-next .group-field,.lesson-bento-editor .teacher-bento-card>.form-row:first-of-type{margin-top:0}
+.lesson-bento-editor .teacher-tasks-embedded{background:#f0f3e9;border-color:#dbe2d2}
+.lesson-bento-editor .teacher-task-inline-edit{border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:6px;background:var(--card)}
+.lesson-bento-editor .teacher-task-inline-edit .teacher-task-form{margin:0;padding:0;border:0}
+.lesson-bento-editor .teacher-tasks-embedded .teacher-task-row{padding:10px;gap:8px}.lesson-bento-editor .teacher-task-copy{font-size:14px}
+.lesson-bento-editor .teacher-bento-title{font-size:19px;line-height:1.3}
+.lesson-bento-editor .form-row,.lesson-bento-editor .form-row-inline,.lesson-bento-editor .group-field{min-width:0}
+.lesson-bento-editor .form-row-inline>div{min-width:0;flex:1}
+.lesson-bento-editor .form-row-inline{gap:10px;flex-wrap:wrap}
+.lesson-bento-editor .form-label{font-size:14px}
+.lesson-bento-editor textarea{min-height:84px;resize:vertical;font-size:15px;line-height:1.5}
+.lesson-bento-editor .lesson-bento-material textarea{min-height:112px}.lesson-bento-editor .lesson-bento-next textarea{min-height:100px}
+.lesson-bento-editor .form-input,.lesson-bento-editor .form-select{min-width:0;width:100%;font-size:15px}
+.lesson-bento-editor .lesson-bento-grades .form-row-inline>div{flex:1 1 190px}
+.lesson-bento-editor .lesson-bento-grades .btn-chip{min-width:35px;min-height:34px}
+.lesson-bento-editor .lesson-bento-timing .form-row-inline>div{flex:1 1 125px}
+.lesson-bento-reference{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 12px;margin:12px 0}
+.lesson-bento-reference summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:14px}
+.lesson-bento-reference[open] summary{margin-bottom:10px}.lesson-bento-reference .form-row-inline>div{flex:1 1 150px}
+.lesson-bento-reference .form-row{margin-bottom:8px}.lesson-bento-reference .form-row-inline{margin-bottom:0}
+.lesson-bento-actions,.lesson-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lesson-bento-actions button,.lesson-bento-savebar button{white-space:normal}
+.lesson-bento-savebar,.group-save-bar.lesson-bento-savebar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:15px;padding:12px;margin:0 0 16px;position:relative;top:auto;z-index:2}
+.lesson-save-hint{color:var(--muted);font-size:13px;line-height:1.4;flex:1 1 170px}
+.lesson-bento-editor .lesson-bento-savebar .btn-main{min-height:40px}
+.lesson-group-heading{font-size:20px;margin:26px 0 12px;letter-spacing:-.3px}.lesson-group-children{display:grid;gap:16px}
+.lesson-child-card.group-child-editor{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin:0;min-width:0}
+.lesson-child-name{margin:0 0 15px;font-size:21px;color:var(--text);font-weight:800;letter-spacing:-.4px}
+.lesson-child-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.lesson-child-column{gap:10px}
+.lesson-child-column>.group-field{margin:0}
+.lesson-child-grades{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+.lesson-child-grades>.group-field{margin:0}
+.lesson-child-payment{padding:14px;background:var(--teal-soft);border:1px solid #d6dfcd;border-radius:15px;min-width:0}.lesson-child-payment .group-payment-title{margin:0 0 8px!important;padding-top:0;border:0}
+.lesson-child-payment .form-row-inline>div,.lesson-child-payment .form-row-inline>.group-field{flex:1 1 125px}
+.lesson-child-makeup{border:1px solid var(--border);background:#f8ede3;padding:11px;border-radius:12px;display:grid;gap:7px;min-width:0}
+.lesson-bento-editor>.btn-main{margin-top:16px}
+@media(min-width:1051px){.lesson-bento-savebar,.group-save-bar.lesson-bento-savebar{position:sticky;top:118px}}
+@media(max-width:1050px){.lesson-bento-grid,.lesson-child-grid{grid-template-columns:minmax(0,1fr)}.lesson-bento-grid{display:flex;flex-direction:column;align-items:stretch}.lesson-bento-column{display:contents}.lesson-bento-material{order:1}.lesson-bento-grid>.teacher-tasks-embedded,.lesson-bento-grid .teacher-tasks-embedded{order:2}.lesson-bento-grades{order:3}.lesson-bento-next{order:4}.lesson-bento-timing{order:5}.lesson-bento-payment{order:6}}
+@media(max-width:600px){.lesson-bento-grid,.lesson-child-grid,.lesson-group-children{gap:12px}.lesson-bento-editor .teacher-bento-card,.lesson-bento-editor .teacher-tasks-card,.lesson-child-card.group-child-editor{padding:14px;border-radius:15px}.lesson-bento-editor .form-input,.lesson-bento-editor .form-select,.lesson-bento-editor textarea{font-size:16px}.lesson-bento-savebar,.group-save-bar.lesson-bento-savebar{padding:10px;gap:7px}.lesson-child-payment{padding:10px}.lesson-child-grades{grid-template-columns:minmax(0,1fr)}.lesson-header-actions{gap:6px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -1696,7 +1746,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(status!=='done')actions.append(deskButton('Был урок',()=>setLessonStatus(l.id,'done'),'btn-chip primary'));
       const more=deskEl('details','home-lesson-more');more.append(deskEl('summary','','Действия'));
       const menu=deskEl('div','home-lesson-menu');
-      menu.append(deskButton('Напомнить',()=>sendLessonReminder(l,st),'btn-chip'),deskButton('Д/з',()=>sendHomework(l,st),'btn-chip'),deskButton('Отмена / перенос',()=>cancellationDialog(l,false),'btn-chip danger'));more.append(menu);actions.append(more);
+      menu.append(deskButton('Напомнить',()=>sendLessonReminder(l,st),'btn-chip'),deskButton('Д/з',()=>sendHomework(l,st),'btn-chip'),deskButton(l.makeupFor?'Отменить / перенести отработку':'Отмена / перенос',()=>cancellationDialog(l,false),'btn-chip danger'));more.append(menu);actions.append(more);
     }
     if(actions.childNodes.length)row.append(actions);return row;
   }
@@ -1754,8 +1804,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(assigned)body.append(deskEl('span','home-attendance-date'+(item.makeup.date<today?' overdue':''),homeShortDate(item.makeup.date)+' · '+(item.makeup.time||'')+(item.makeup.date<today?' · нужно отметить':'')));
     const actions=deskEl('div','home-attendance-actions');
     if(item.kind==='cancel')actions.append(deskButton('Назначить дату',()=>cancellationDialog(item.lesson,item.group),'btn-chip'));
-    else if(assigned)actions.append(deskButton('Открыть',()=>openLessonView(item.makeup.id),'btn-chip'),deskButton('Перенести',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip'));
-    else actions.append(deskButton('Назначить',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip primary'));
+    else if(assigned)actions.append(deskButton('Открыть',()=>openLessonView(item.makeup.id),'btn-chip'),deskButton('Перенести',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip'),deskButton('Отменить',()=>cancellationDialog(item.makeup,false),'btn-chip danger'));
+    else actions.append(deskButton('Назначить',()=>makeupScheduleDialog(item.lesson.id,item.attendance.studentId),'btn-chip primary'),deskButton('Без отработки',()=>makeupCancelRequest(item.lesson.id,item.attendance.studentId),'btn-chip'));
     row.append(body,actions);return row;
   }
   function homeShortDate(value){
@@ -3667,16 +3717,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     const btnBack=document.createElement("button");
     btnBack.className="btn-secondary";
-    btnBack.textContent="← Назад";
+    btnBack.textContent="К главной";
     btnBack.onclick=()=>{currentView="today";render();};
 
     header.appendChild(left);
-    header.appendChild(btnBack);
+    const headerActions=deskEl('div','lesson-header-actions');if(st)headerActions.append(deskButton('Карточка ученика',()=>openStudentView(st.id),'btn-secondary'));headerActions.append(btnBack);header.appendChild(headerActions);
     card.appendChild(header);
     const makeupInfo=makeupLessonInfo(l);if(makeupInfo)card.append(makeupInfo);
 
     const form=document.createElement("div");
-    form.className="form-section lesson-plan-editor";
+    form.className="form-section lesson-plan-editor lesson-bento-editor";
 
     const rowDateTime=document.createElement("div");
     rowDateTime.className="form-row-inline";
@@ -3732,7 +3782,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(future.some(other=>data.lessons.some(x=>x.id!==other.id&&x.studentId===l.studentId&&(x.id===l.id?newDate:x.date)===other.date&&(x.id===l.id||future.includes(x)?newTime:x.time)===newTime&&x.status!=='cancelled'))){alert('Изменение времени создаст два занятия в один час. Измени только этот урок.');return false;}
       const changed=l.date!==newDate||l.time!==newTime;future.forEach(other=>other.time=newTime);cancellationMove(l,newDate,newTime);l.date=newDate;l.time=newTime;if(changed)l.wasMoved=true;return true;
     }
-    btnApplyDateTime.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();save();};
+    btnApplyDateTime.onclick=()=>{if(!validateLessonPayment()||!applyLessonTiming())return;applyLessonContent();save();};
 
     rowApplyScope.appendChild(lblScope);
     rowApplyScope.appendChild(scopeHint);
@@ -4002,7 +4052,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     const btnSave=document.createElement("button");
     btnSave.className="btn-main";
-    btnSave.textContent="Сохранить";
+    btnSave.textContent="Сохранить занятие";
+    let lessonPaymentInput=null,lessonPaymentTarget=null;
+    function validateLessonPayment(){if(!lessonPaymentInput)return true;if(lessonPaymentInput.checkValidity()&&(lessonPaymentInput.value===''||Number.isFinite(Number(lessonPaymentInput.value))&&Number(lessonPaymentInput.value)>=0))return true;alert('Укажи корректную неотрицательную сумму оплаты.');lessonPaymentInput.reportValidity();return false;}
     function applyLessonContent(){
       l.topic=inTopic.value;
       l.hw=inHW.value;
@@ -4012,8 +4064,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       l.commentHW = inCH.value;
       l.comment=inComment.value;
       l.nextLessonComment=nextLesson.input.value;
+      if(lessonPaymentInput&&lessonPaymentTarget)lessonPaymentTarget.paidAmount=lessonPaymentInput.value!==''?Number(lessonPaymentInput.value):null;
     }
-    btnSave.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();save();};
+    btnSave.onclick=()=>{if(!validateLessonPayment()||!applyLessonTiming())return;applyLessonContent();save();};
 
     const rowPaid=document.createElement("div");
     rowPaid.className="form-row";
@@ -4028,12 +4081,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       inPaid.min="0";
       inPaid.placeholder="например, 1500";
       inPaid.value = (paymentTarget.paidAmount!=null) ? paymentTarget.paidAmount : "";
-      inPaid.onchange=()=>{
-        if(!applyLessonTiming())return;
-        applyLessonContent();
-        paymentTarget.paidAmount = inPaid.value!=="" ? parseFloat(inPaid.value) : null;
-        save();
-      };
+      inPaid.step='0.01';lessonPaymentInput=inPaid;lessonPaymentTarget=paymentTarget;
       rowPaid.appendChild(lblPaid);
       rowPaid.appendChild(inPaid);
     }
@@ -4041,46 +4089,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const btnDone=document.createElement("button");
     btnDone.className="btn-secondary";
     btnDone.textContent="Отметить как проведён";
-    btnDone.onclick=()=>{if(!makeupCanComplete(l)||!applyLessonTiming())return;applyLessonContent();l.status="done";save();};
+    btnDone.onclick=()=>{if(!validateLessonPayment()||!makeupCanComplete(l)||!applyLessonTiming())return;applyLessonContent();l.status="done";save();};
 
     const btnCancel=document.createElement("button");
     btnCancel.className="btn-danger";
-    btnCancel.textContent=l.status==="cancelled"?"Изменить отмену / вернуть урок":"Отменить / перенести урок";
-    btnCancel.onclick=()=>{if(!applyLessonTiming())return;applyLessonContent();cancellationDialog(l);};
+    btnCancel.textContent=l.makeupFor?(l.status==='cancelled'?'Изменить отмену / вернуть отработку':'Отменить / перенести отработку'):(l.status==='cancelled'?'Изменить отмену / вернуть урок':'Отменить / перенести урок');
+    btnCancel.onclick=()=>cancellationDialog(l,false,null,{validate:validateLessonPayment,beforeSave:applyLessonContent});
 
     const btnRem=document.createElement("button");
     btnRem.className="btn-secondary";
     btnRem.textContent="Напомнить о занятии";
-    btnRem.onclick=()=>sendLessonReminder(l,st);
+    btnRem.onclick=()=>sendLessonReminder({...l,topic:inTopic.value},st);
 
     const btnHW=document.createElement("button");
     btnHW.className="btn-secondary";
     btnHW.textContent="Отправить домашку";
-    btnHW.onclick=()=>sendHomework(l,st);
+    btnHW.onclick=()=>sendHomework({...l,hw:inHW.value},st);
 
-    actions.appendChild(btnSave);
-    actions.appendChild(btnDone);
-    actions.appendChild(btnCancel);
-    actions.appendChild(btnRem);
-    actions.appendChild(btnHW);
-
-    form.appendChild(rowDateTime);
-    form.appendChild(rowApplyScope);
-    form.appendChild(rowTopic);
-    form.appendChild(rowTemplates);
-    form.appendChild(rowKTP);
-    form.appendChild(rowHW);
-    form.appendChild(rowGradesWrap);
-    form.appendChild(rowGradeComments);
-    form.appendChild(rowComment);
-    form.appendChild(nextLesson.wrap);
-    form.appendChild(rowPaid);
-    form.appendChild(actions);
-
-    const cancelInfo=cancellationInfo(l);if(cancelInfo)card.append(cancelInfo);
-    const carry=lessonCarryover(l);if(carry)card.append(carry);
-    card.appendChild(form);
-    main.appendChild(card);
+    actions.classList.add('lesson-bento-savebar');actions.append(btnSave);if(l.status!=='done'&&l.status!=='cancelled')actions.append(btnDone);actions.append(btnCancel);
+    actions.append(deskEl('span','lesson-save-hint','Тема, оценки, комментарии и оплата сохраняются вместе.'));
+    const grid=deskEl('div','lesson-bento-grid'),primary=deskEl('div','lesson-bento-column lesson-bento-primary'),secondary=deskEl('div','lesson-bento-column lesson-bento-secondary');
+    const material=teacherBentoCard('Тема и домашнее задание','lesson-bento-material');
+    const carry=lessonCarryover(l);if(carry)material.append(carry);
+    material.append(rowTopic,rowHW);
+    const references=deskEl('details','lesson-bento-reference');references.append(deskEl('summary','','Шаблоны тем и КТП'),rowTemplates,rowKTP);material.append(references);
+    const send=deskEl('div','lesson-bento-actions');send.append(btnRem,btnHW);material.append(send);
+    const grades=teacherBentoCard('Оценки и комментарии','lesson-bento-grades');grades.append(rowGradesWrap,rowGradeComments,rowComment);
+    primary.append(material,grades);
+    if(st)secondary.append(teacherTasksPanel('student',st.id,true));
+    const nextCard=teacherBentoCard('К следующему занятию','lesson-bento-next');nextLesson.wrap.querySelector('.form-label')?.remove();nextCard.append(nextLesson.wrap);secondary.append(nextCard);
+    const timing=teacherBentoCard('Дата и время','lesson-bento-timing');timing.append(rowDateTime);if(l.makeupFor){timing.append(deskEl('p','tiny','Изменится только эта отработка.'),btnApplyDateTime);}else{const scope=deskEl('details','lesson-bento-reference');scope.append(deskEl('summary','','Изменить время будущих уроков'),rowApplyScope);timing.append(scope,btnApplyDateTime);}secondary.append(timing);
+    if(st){const pay=teacherBentoCard('Оплата','lesson-bento-payment');if(rowPaid.childNodes.length){pay.append(rowPaid,deskEl('span','tiny','Сумма сохраняется кнопкой «Сохранить занятие».'));}else if(st.paymentMode!=='perLesson'){const stats=getSubscriptionStats(st.id);pay.append(deskEl('span','teacher-bento-label','Абонемент'),deskEl('strong','teacher-bento-value',stats.total>0?stats.remaining+' из '+stats.total:'Не настроен'),deskEl('span','teacher-bento-label',stats.total>0?'Занятий осталось':''));}else pay.append(deskEl('span','tiny','Оплата хранится в исходном занятии.'));secondary.append(pay);}
+    const cancelInfo=cancellationInfo(l);if(cancelInfo){cancelInfo.querySelector('button')?.remove();card.append(cancelInfo);}
+    grid.append(primary,secondary);form.append(actions,grid);card.append(form);main.append(card);
 
     // после создания формы заполним список уроков КТП (если выберешь учебник)
     refillLessons();
@@ -4780,7 +4821,7 @@ function teacherTaskDetach(type,id,name){teacherTaskList().filter(t=>teacherTask
 function teacherTaskOwnerLabel(t){return teacherTaskOwner(t)?.name||(t.ownerType==='general'?'Общая задача':(t.ownerName||'Без профиля')+' · профиль удалён');}
 function teacherTaskDate(due){if(!due)return '';const today=financeToday();if(due===today)return 'Сегодня';const d=new Date(due+'T12:00:00Z');if(isNaN(d))return '';const label=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',year:due.slice(0,4)!==today.slice(0,4)?'numeric':undefined,timeZone:'UTC'}).format(d);return due<today?'Просрочено · '+label:'До '+label;}
 function teacherTaskOpenOwner(t){const o=teacherTaskOwner(t);if(!o)return;if(t.ownerType==='student')openStudentView(o.id);else{currentGroupId=o.id;currentView='groupDetail';render();}}
-function teacherTaskForm(type='general',id=null,task=null,chooseOwner=false){
+function teacherTaskForm(type='general',id=null,task=null,chooseOwner=false,onSaved=()=>save()){
  const form=deskEl('form','teacher-task-form');
  const title=groupField('Что нужно сделать?','text',task?.text||'');title.input.placeholder='Например, отправить упражнения';title.input.required=true;title.input.maxLength=500;
  const date=groupField('Срок (необязательно)','date',task?.due||'');let ownerField=null;
@@ -4792,7 +4833,7 @@ function teacherTaskForm(type='general',id=null,task=null,chooseOwner=false){
  }
  form.append(title.wrap);const line=deskEl('div','teacher-task-form-actions'),submit=deskEl('button','btn-main',task?'Сохранить':'Добавить задачу');submit.type='submit';line.append(date.wrap,submit);form.append(line);
  const message=deskEl('p','teacher-task-error');message.setAttribute('role','alert');form.append(message);
- if(task)form.append(deskButton('Удалить задачу',()=>{if(confirm('Удалить эту задачу?')){data.teacherTasks=teacherTaskList().filter(t=>t.id!==task.id);save();}},'btn-chip danger'));
+ if(task)form.append(deskButton('Удалить задачу',()=>{if(confirm('Удалить эту задачу?')){data.teacherTasks=teacherTaskList().filter(t=>t.id!==task.id);onSaved();}},'btn-chip danger'));
  form.onsubmit=e=>{
   e.preventDefault();const text=title.input.value.trim();if(!text){message.textContent='Запиши, что нужно сделать.';title.input.focus();return;}
   if(!date.input.checkValidity()){message.textContent='Проверь дату.';return;}
@@ -4802,23 +4843,25 @@ function teacherTaskForm(type='general',id=null,task=null,chooseOwner=false){
   const values={text,due:date.input.value||'',ownerType,ownerId,ownerName,ownerDeleted};
   if(task){const live=teacherTaskList().find(t=>t.id===task.id);if(!live){message.textContent='Задача уже удалена.';return;}Object.assign(live,values);}
   else teacherTaskList().push({id:crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),...values,createdAt:new Date().toISOString(),doneAt:null});
-  save();
+  onSaved();
  };return form;
 }
-function teacherTaskRow(t,home=false){
+function teacherTaskRow(t,home=false,onSaved=()=>save(),embedded=false){
  const row=deskEl('div','teacher-task-row'+(t.doneAt?' is-done':'')),check=deskEl('input','teacher-task-check');check.type='checkbox';check.checked=!!t.doneAt;check.setAttribute('aria-label',(t.doneAt?'Вернуть задачу: ':'Выполнить задачу: ')+t.text);
- check.onchange=()=>{const live=teacherTaskList().find(x=>x.id===t.id);if(live){live.doneAt=check.checked?new Date().toISOString():null;save();}};
+ check.onchange=()=>{const live=teacherTaskList().find(x=>x.id===t.id);if(live){live.doneAt=check.checked?new Date().toISOString():null;onSaved();}};
  const body=deskEl('div','teacher-task-body');if(home)body.append(teacherTaskOwner(t)?deskButton(teacherTaskOwnerLabel(t),()=>teacherTaskOpenOwner(t),'teacher-task-owner'):deskEl('span','teacher-task-owner-label',teacherTaskOwnerLabel(t)));
  body.append(deskEl('div','teacher-task-copy',t.text));if(t.due&&!t.doneAt){const label=teacherTaskDate(t.due);if(label)body.append(deskEl('span','teacher-task-due'+(t.due<financeToday()?' overdue':t.due===financeToday()?' due-today':''),label));}
- const edit=deskButton('Изменить',()=>deskModal('Задача',teacherTaskForm(t.ownerType,t.ownerId,t,true)),'btn-chip teacher-task-edit');edit.setAttribute('aria-label','Изменить задачу: '+t.text);row.append(check,body,edit);return row;
+ const item=embedded?deskEl('div','teacher-task-item'):null,inline=embedded?deskEl('div','teacher-task-inline-edit'):null;if(inline){inline.hidden=true;inline.append(teacherTaskForm(t.ownerType,t.ownerId,t,false,onSaved));}
+ const edit=deskButton('Изменить',()=>{if(inline)inline.hidden=!inline.hidden;else deskModal('Задача',teacherTaskForm(t.ownerType,t.ownerId,t,true,onSaved));},'btn-chip teacher-task-edit');edit.setAttribute('aria-label','Изменить задачу: '+t.text);row.append(check,body,edit);if(item){item.append(row,inline);return item;}return row;
 }
-function teacherTasksPanel(type=null,id=null){
+function teacherTasksPanel(type=null,id=null,embedded=false){
  const home=type===null,all=teacherTaskList().filter(t=>home||teacherTaskMatches(t,type,id)),active=all.filter(t=>!t.doneAt).sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||String(a.createdAt).localeCompare(String(b.createdAt))),done=all.filter(t=>t.doneAt).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
- const card=deskEl('section','card teacher-tasks-card'+(home?' teacher-tasks-home':'')),head=deskEl('div','teacher-tasks-head'),left=deskEl('div');left.append(deskEl('h2','teacher-bento-title',home?'Мои задачи':'Задачи преподавателя'),deskEl('span','teacher-task-count',active.length?'Активных: '+active.length:'Нет активных задач'));head.append(left);
+ const card=deskEl('section','card teacher-tasks-card'+(home?' teacher-tasks-home':'')+(embedded?' teacher-tasks-embedded':'')),head=deskEl('div','teacher-tasks-head'),left=deskEl('div');left.append(deskEl('h2','teacher-bento-title',home?'Мои задачи':'Задачи преподавателя'),deskEl('span','teacher-task-count',active.length?'Активных: '+active.length:'Нет активных задач'));head.append(left);
+ const change=embedded?()=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));teacherCloud.changed();card.replaceWith(teacherTasksPanel(type,id,true));}:()=>save();
  if(home)head.append(deskButton('+ Задача',()=>deskModal('Новая задача',teacherTaskForm('general',null,null,true)),'btn-main'));card.append(head);
- if(active.length){const list=deskEl('div','teacher-task-list');active.forEach(t=>list.append(teacherTaskRow(t,home)));card.append(list);}else if(home)card.append(deskEl('div','teacher-task-empty','Здесь появятся задачи из карточек учеников и групп.'));
- if(!home)card.append(teacherTaskForm(type,id));
- if(done.length){const history=deskEl('details','teacher-task-history');history.append(deskEl('summary','','Выполненные · '+done.length));const list=deskEl('div','teacher-task-list');done.forEach(t=>list.append(teacherTaskRow(t,home)));history.append(list);card.append(history);}
+ if(active.length){const list=deskEl('div','teacher-task-list');active.forEach(t=>list.append(teacherTaskRow(t,home,change,embedded)));card.append(list);}else if(home)card.append(deskEl('div','teacher-task-empty','Здесь появятся задачи из карточек учеников и групп.'));
+ if(!home)card.append(teacherTaskForm(type,id,null,false,change));
+ if(done.length){const history=deskEl('details','teacher-task-history');history.append(deskEl('summary','','Выполненные · '+done.length));const list=deskEl('div','teacher-task-list');done.forEach(t=>list.append(teacherTaskRow(t,home,change,embedded)));history.append(list);card.append(history);}
  return card;
 }
 function teacherBentoCard(title,cls=''){const c=deskEl('section','card teacher-bento-card '+cls);c.append(deskEl('h2','teacher-bento-title',title));return c;}
@@ -5042,10 +5085,10 @@ function makeupSlotError(source,date,time,duration,excludeId=null){
  return '';
 }
 function makeupSchedule(groupLessonId,studentId,date,time,duration=60){
- const g=data.groupLessons.find(x=>x.id===groupLessonId),a=g?.attendance?.find(x=>x.studentId===studentId),source=g&&a?{groupLesson:g,attendance:a}:null,existing=makeupLessonFor(groupLessonId,studentId);
+ const g=data.groupLessons.find(x=>x.id===groupLessonId),a=g?.attendance?.find(x=>x.studentId===studentId),source=g&&a?{groupLesson:g,attendance:a}:null,active=makeupLessonFor(groupLessonId,studentId),pending=!active?data.lessons.filter(l=>l.makeupFor?.groupLessonId===groupLessonId&&l.studentId===studentId&&l.status==='cancelled'&&!l.cancelledWithGroup&&l.cancellation?.followup==='pending').sort((a,b)=>b.id-a.id)[0]:null,existing=active||pending;
  if(existing?.status==='done')throw new Error('Отработка уже проведена.');
  const error=makeupSlotError(source,date,time,duration,existing?.id);if(error)throw new Error(error);
- if(existing){cancellationMove(existing,date,time);Object.assign(existing,{date,time,durationMinutes:duration,wasMoved:true});return existing;}
+ if(existing){const moved=existing.date!==date||existing.time!==time;cancellationMove(existing,date,time,existing.cancellation||{});if(pending){pending.cancellationHistory=pending.cancellationHistory||[];pending.cancellationHistory.push({...pending.cancellation,resolved:'rescheduled',resolvedAt:new Date().toISOString()});delete pending.cancellation;delete pending.statusBeforeCancellation;delete pending.cancelledWithGroup;delete pending.makeupRequestCleared;pending.status='scheduled';}Object.assign(existing,{date,time,durationMinutes:duration,wasMoved:existing.wasMoved||moved});return existing;}
  const lesson={id:data.lessons.length?Math.max(...data.lessons.map(l=>l.id))+1:1,studentId,date,time,status:'scheduled',durationMinutes:duration,makeupFor:{groupLessonId},topic:g.topic||'',hw:g.hw||'',lessonPlan:g.lessonPlan||'',nextLessonComment:'',comment:'',gradeLesson:null,gradeHW:null,wasMoved:false};
  data.lessons.push(lesson);return lesson;
 }
@@ -5068,7 +5111,7 @@ function makeupPendingPanel(studentId=null,groupId=null){
  rows.forEach(({groupLesson:g,attendance:a,lesson})=>{
   const row=deskEl('div','makeup-row');row.append(deskEl('strong','',getStudent(a.studentId)?.name||'Ученик'),deskEl('div','tiny',(getGroup(g.groupId)?.name||'Группа')+' · пропуск '+g.date),deskEl('div','tiny',lesson?'Назначена: '+lesson.date+' · '+lesson.time:'Ожидает отработки'));
   const tools=deskEl('div','desk-toolbar');if(lesson)tools.append(deskButton('Открыть отработку',()=>openLessonView(lesson.id),'btn-chip'));
-  tools.append(deskButton(lesson?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(g.id,a.studentId),'btn-main'));row.append(tools);section.append(row);
+  tools.append(deskButton(lesson?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(g.id,a.studentId),'btn-main'),deskButton(lesson?'Отменить отработку':'Без отработки',()=>makeupCancelRequest(g.id,a.studentId),'btn-chip danger'));row.append(tools);section.append(row);
  });
  return section;
 }
@@ -5087,18 +5130,18 @@ function makeupLessonInfo(lesson){
 }
 
 function groupLessonEditor(gl,isNew=false){
- const g=getGroup(gl.groupId),form=deskEl('div','form-section group-lesson-editor'),date=groupField('Дата занятия','date',gl.date),time=groupField('Время занятия','time',gl.time),topic=groupField('Тема занятия','text',gl.topic),hw=groupField('Домашнее задание','textarea',gl.hw),notes=groupField('Общие заметки о занятии','textarea',gl.comment);topic.input.placeholder='Например: to be, повторение местоимений';hw.input.placeholder='Страница, упражнения, что повторить';notes.input.placeholder='Как прошло занятие и что сделать в следующий раз';const when=deskEl('div','form-row-inline');when.append(date.wrap,time.wrap);form.append(when,deskEl('p','tiny','Дата и время меняются только у этого урока. Регулярные дни можно изменить в карточке группы.'),topic.wrap,hw.wrap,notes.wrap);
- const next=groupField('Комментарий к следующему занятию','textarea',lessonNextComment(gl));next.wrap.classList.add('lesson-next-field');notes.wrap.after(next.wrap);
+ const g=getGroup(gl.groupId),form=deskEl('div','form-section group-lesson-editor lesson-bento-editor'),date=groupField('Дата занятия','date',gl.date),time=groupField('Время занятия','time',gl.time),topic=groupField('Тема занятия','text',gl.topic),hw=groupField('Домашнее задание','textarea',gl.hw),notes=groupField('Общие заметки о занятии','textarea',gl.comment);topic.input.placeholder='Например: to be, повторение местоимений';hw.input.placeholder='Страница, упражнения, что повторить';notes.input.placeholder='Как прошло занятие';const when=deskEl('div','form-row-inline');when.append(date.wrap,time.wrap);
+ const next=groupField('Комментарий к следующему занятию','textarea',lessonNextComment(gl));next.wrap.classList.add('lesson-next-field');
+ const grid=deskEl('div','lesson-bento-grid'),primary=deskEl('div','lesson-bento-column lesson-bento-primary'),secondary=deskEl('div','lesson-bento-column lesson-bento-secondary');const material=teacherBentoCard('Тема и домашнее задание','lesson-bento-material');material.append(topic.wrap,hw.wrap,notes.wrap);primary.append(material);
+ if(g)secondary.append(teacherTasksPanel('group',g.id,true));const nextCard=teacherBentoCard('К следующему занятию','lesson-bento-next');next.wrap.querySelector('.form-label')?.remove();nextCard.append(next.wrap);secondary.append(nextCard);const timing=teacherBentoCard('Дата и время','lesson-bento-timing');timing.append(when,deskEl('span','tiny','Меняются только у этого занятия.'));secondary.append(timing);grid.append(primary,secondary);form.append(grid);
  const payments=[],absenceFields=[];
  const attendance=(gl.attendance||[]).map(a=>({...a}));(g?.memberIds||[]).forEach(id=>{if(!attendance.some(a=>a.studentId===id))attendance.push({studentId:id,present:null,comment:''});});
- form.append(deskEl('h3','','Посещаемость, оценки и оплата по детям'));
- attendance.forEach(a=>{const st=getStudent(a.studentId);if(!st)return;const box=deskEl('div','group-child-editor');box.append(deskEl('h4','',st.name));const present=groupSelect('Посещаемость: '+st.name,[['','Не отмечено'],['yes','Был на занятии'],['no','Пропуск без отработки'],['makeup','Пропуск → с отработкой']],a.makeupRequested?'makeup':a.present===true?'yes':a.present===false?'no':'');present.input.onchange=()=>{a.present=present.input.value==='yes'?true:present.input.value==='no'||present.input.value==='makeup'?false:null;if(present.input.value==='makeup')a.makeupRequested=true;else delete a.makeupRequested;};const grade=groupSelect('Оценка за урок: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeLesson),gradeHW=groupSelect('Оценка за домашку: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeHW);grade.input.onchange=()=>a.gradeLesson=grade.input.value?Number(grade.input.value):null;gradeHW.input.onchange=()=>a.gradeHW=gradeHW.input.value?Number(gradeHW.input.value):null;const line=deskEl('div','form-row-inline');line.append(present.wrap,grade.wrap,gradeHW.wrap);const comment=groupField('Комментарий: '+st.name,'textarea',a.comment);comment.input.oninput=()=>a.comment=comment.input.value;const childNext=groupField('Комментарий к следующему занятию: '+st.name,'textarea',a.nextLessonComment||'');childNext.input.oninput=()=>a.nextLessonComment=childNext.input.value;box.append(line,comment.wrap,childNext.wrap);if(st.paymentMode==='perLesson')groupLessonPaymentFields(box,a,st,payments);
- if(a.makeupRequested&&!isNew){const makeup=makeupLessonFor(gl.id,a.studentId);box.append(deskEl('p','tiny',makeup?(makeup.status==='done'?'Отработано: ':'Отработка назначена: ')+makeup.date+' · '+makeup.time:'Ожидает отработки'),deskButton(makeup?'Открыть отработку':'Назначить отработку',()=>{if(edited){message.textContent='Сначала сохрани изменения в карточке занятия.';return;}if(makeup)openLessonView(makeup.id);else makeupScheduleDialog(gl.id,a.studentId);},'btn-chip'));}
+ const children=deskEl('div','lesson-group-children');form.append(deskEl('h3','lesson-group-heading','Ученики'),children);
+ attendance.forEach(a=>{const st=getStudent(a.studentId);if(!st)return;const box=deskEl('section','card group-child-editor lesson-child-card');box.append(deskEl('h3','lesson-child-name',st.name));const childGrid=deskEl('div','lesson-child-grid'),childMain=deskEl('div','lesson-child-column'),childSide=deskEl('div','lesson-child-column');const present=groupSelect('Посещаемость: '+st.name,[['','Не отмечено'],['yes','Был на занятии'],['no','Пропуск без отработки'],['makeup','Пропуск → с отработкой']],a.makeupRequested?'makeup':a.present===true?'yes':a.present===false?'no':'');present.input.onchange=()=>{a.present=present.input.value==='yes'?true:present.input.value==='no'||present.input.value==='makeup'?false:null;if(present.input.value==='makeup')a.makeupRequested=true;else delete a.makeupRequested;};const grade=groupSelect('Оценка за урок: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeLesson),gradeHW=groupSelect('Оценка за домашку: '+st.name,[['','Без оценки'],...Array.from({length:5},(_,i)=>[String(i+1),String(i+1)])],a.gradeHW);grade.input.onchange=()=>a.gradeLesson=grade.input.value?Number(grade.input.value):null;gradeHW.input.onchange=()=>a.gradeHW=gradeHW.input.value?Number(gradeHW.input.value):null;const line=deskEl('div','form-row-inline');line.classList.add('lesson-child-grades');line.append(grade.wrap,gradeHW.wrap);const comment=groupField('Комментарий: '+st.name,'textarea',a.comment);comment.input.oninput=()=>a.comment=comment.input.value;const childNext=groupField('Комментарий к следующему занятию: '+st.name,'textarea',a.nextLessonComment||'');childNext.input.oninput=()=>a.nextLessonComment=childNext.input.value;childMain.append(present.wrap,line,comment.wrap,childNext.wrap);childSide.append(teacherTasksPanel('student',st.id,true));if(st.paymentMode==='perLesson'){const pay=deskEl('div','lesson-child-payment');groupLessonPaymentFields(pay,a,st,payments);childSide.append(pay);}
+ if(a.makeupRequested&&!isNew){const makeup=makeupLessonFor(gl.id,a.studentId),tools=deskEl('div','lesson-bento-actions');tools.append(deskButton(makeup?'Открыть отработку':'Назначить отработку',()=>{if(edited){message.textContent='Сначала сохрани изменения в карточке занятия.';return;}if(makeup)openLessonView(makeup.id);else makeupScheduleDialog(gl.id,a.studentId);},'btn-chip'));if(makeup?.status!=='done')tools.append(deskButton(makeup?'Отменить отработку':'Без отработки',()=>{if(edited){message.textContent='Сначала сохрани изменения в карточке занятия.';return;}makeupCancelRequest(gl.id,a.studentId);},'btn-chip danger'));const panel=deskEl('div','lesson-child-makeup');panel.append(deskEl('span','tiny',makeup?(makeup.status==='done'?'Отработано: ':'Отработка назначена: ')+makeup.date+' · '+makeup.time:'Ожидает отработки'),tools);childMain.append(panel);}
  const absence=cancellationFields(a.absenceDetails||{},' · '+st.name);absence.box.hidden=a.present!==false;
  const oldAttendanceChange=present.input.onchange;present.input.onchange=()=>{oldAttendanceChange();absence.box.hidden=a.present!==false;};
- absenceFields.push({a,fields:absence});box.append(absence.box);
- box.append(deskEl('p','tiny','Для отработки выбери «Пропуск → с отработкой» и сохрани занятие. Причина пропуска войдёт в отчёт, оплата остаётся в исходном уроке.'));
- form.append(box);});
+ absenceFields.push({a,fields:absence});childMain.append(absence.box);childGrid.append(childMain,childSide);box.append(childGrid);children.append(box);});
  const message=deskEl('p','tiny');message.setAttribute('role','alert');const commit=async()=>{
   if(!date.input.value||!time.input.value){message.textContent='Укажи дату и время занятия.';return;}if(data.groupLessons.some(l=>l.groupId===gl.groupId&&l.id!==gl.id&&l.date===date.input.value&&l.time===time.input.value)){message.textContent='У группы уже есть занятие на эту дату и время. Открой его или выбери другое время.';return;}
   if(!groupLessonPaymentsValid(payments,message))return;
@@ -5109,11 +5152,11 @@ function groupLessonEditor(gl,isNew=false){
  attendance.forEach(a=>{if(!a.makeupRequested){const makeup=makeupLessonFor(gl.id,a.studentId);if(makeup?.status==='scheduled')makeup.status='cancelled';}});
   const changedDate=gl.date!==date.input.value||gl.time!==time.input.value;if(!isNew)cancellationMove(gl,date.input.value,time.input.value);Object.assign(gl,{date:date.input.value,time:time.input.value,topic:topic.input.value,hw:hw.input.value,comment:notes.input.value,nextLessonComment:next.input.value,attendance});if(changedDate&&!isNew)gl.wasMoved=true;if(isNew){gl.id=data.groupLessons.length?Math.max(...data.groupLessons.map(l=>l.id))+1:1;data.groupLessons.push(gl);}groupLessonRecordPayments(gl,payments);currentGroupLessonId=gl.id;currentView='groupLessonDetail';save();await groupLessonSaveFeedback(gl.id);
  };
- const bar=deskEl('div','desk-toolbar group-save-bar'),status=deskEl('span','tiny','Изменения сохраняются по кнопке');
+ const bar=deskEl('div','desk-toolbar group-save-bar lesson-bento-savebar'),status=deskEl('span','tiny','Изменения сохраняются по кнопке');
  status.setAttribute('role','status');
  bar.append(deskButton('Сохранить все изменения',commit,'btn-main'));
  let edited=false;
- const onEdit=()=>{edited=true;status.textContent='Есть несохранённые изменения';};
+ const onEdit=e=>{if(e.target?.closest('.teacher-tasks-card'))return;edited=true;status.textContent='Есть несохранённые изменения';};
  form.addEventListener('input',onEdit);
  form.addEventListener('change',onEdit);
  if(!isNew){
@@ -5125,7 +5168,7 @@ function groupLessonEditor(gl,isNew=false){
 
  }
  bar.append(status);
- const cancelInfo=cancellationInfo(gl,true);if(cancelInfo)form.prepend(cancelInfo);
+ const cancelInfo=cancellationInfo(gl,true);if(cancelInfo){cancelInfo.querySelector('button')?.remove();form.prepend(cancelInfo);}
  form.prepend(message,bar);
  form.append(deskButton('Сохранить занятие',commit,'btn-main'));
  return form;
@@ -5451,41 +5494,67 @@ function cancellationMove(lesson,date,time,details={}){
 function cancellationApply(lesson,group,details,mode,date,time){
  cancellationValidate(details);
  if(!['none','pending','move'].includes(mode))throw new Error('Выбери, что будет с занятием.');
+ const isMakeup=!group&&!!lesson.makeupFor,source=isMakeup?makeupSource(lesson):null;
+ const active=isMakeup?makeupLessonFor(lesson.makeupFor.groupLessonId,lesson.studentId):null;
+ if(isMakeup&&active&&active.id!==lesson.id)throw new Error('Для этого пропуска уже назначена другая отработка. Открой её.');
+ const reopening=!!(isMakeup&&lesson.makeupRequestCleared&&source&&source.groupLesson.status!=='cancelled'&&source.attendance.present===false&&!source.attendance.makeupRequested);
+ if(isMakeup&&mode!=='none'&&(!source||source.groupLesson.status==='cancelled'||source.attendance.present!==false||(!source.attendance.makeupRequested&&!reopening)))throw new Error('Сначала сохрани пропуск с отработкой в исходном занятии.');
  if(mode==='move'){
   if(lesson.status==='done'||lesson.statusBeforeCancellation==='done'||group&&(lesson.attendance||[]).some(a=>a.present===true))throw new Error('В проведённом уроке сначала исправь отметку проведения / посещаемость, затем перенеси его.');
   if(!prepaymentDateValid(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||''))throw new Error('Укажи корректную дату и время переноса.');
   if(lesson.date===date&&lesson.time===time)throw new Error('Выбери новую дату или время.');
   const items=group?data.groupLessons:data.lessons;
   if(items.some(x=>x.id!==lesson.id&&(group?x.groupId===lesson.groupId:x.studentId===lesson.studentId)&&x.date===date&&x.time===time&&x.status!=='cancelled'))throw new Error('На это время уже записано занятие.');
-  if(!group&&lesson.makeupFor){const error=makeupSlotError(makeupSource(lesson),date,time,Number(lesson.durationMinutes)||60,lesson.id);if(error)throw new Error(error);}
+  if(isMakeup){const candidate=reopening?{...source,attendance:{...source.attendance,makeupRequested:true}}:source;const error=makeupSlotError(candidate,date,time,Number(lesson.durationMinutes)||60,lesson.id);if(error)throw new Error(error);}
   if(group&&(lesson.attendance||[]).some(a=>makeupLessonFor(lesson.id,a.studentId)?.status==='done'))throw new Error('У этого урока уже проведена отработка. Открой её перед изменением даты.');
+  if(reopening)source.attendance.makeupRequested=true;
   cancellationMove(lesson,date,time,details);lesson.date=date;lesson.time=time;
   if(lesson.status==='cancelled')lesson.status=lesson.statusBeforeCancellation||'scheduled';
   if(lesson.cancellation){lesson.cancellationHistory=lesson.cancellationHistory||[];lesson.cancellationHistory.push({...lesson.cancellation,resolved:'moved'});delete lesson.cancellation;}
-  delete lesson.statusBeforeCancellation;return;
+  delete lesson.statusBeforeCancellation;delete lesson.makeupRequestCleared;delete lesson.cancelledWithGroup;return;
  }
  if(group&&(lesson.attendance||[]).some(a=>makeupLessonFor(lesson.id,a.studentId)?.status==='done'))throw new Error('Сначала отмени проведённую отработку этого урока.');
  if(lesson.status!=='cancelled')lesson.statusBeforeCancellation=lesson.status||'scheduled';
  lesson.cancellation={...details,followup:mode,date:lesson.date,time:lesson.time,recordedAt:lesson.cancellation?.recordedAt||new Date().toISOString()};lesson.status='cancelled';
+ // A final cancellation closes the absence's outstanding makeup request; a
+ // cancelled appointment with no date keeps it outstanding. Payments stay on the original attendance.
+ if(isMakeup&&source&&source.attendance.present===false){
+  if(mode==='none'&&source.attendance.makeupRequested){delete source.attendance.makeupRequested;lesson.makeupRequestCleared=true;}
+  if(mode==='pending'){source.attendance.makeupRequested=true;delete lesson.makeupRequestCleared;delete lesson.cancelledWithGroup;}
+ }
  if(group)data.lessons.filter(l=>l.makeupFor?.groupLessonId===lesson.id&&l.status==='scheduled').forEach(l=>{l.status='cancelled';l.cancelledWithGroup=true;});
 }
 function cancellationRestore(lesson,group){
- if(!group&&lesson.makeupFor){const source=makeupSource(lesson);if(!source||source.groupLesson.status==='cancelled'||!source.attendance.makeupRequested||source.attendance.present===true)throw new Error('Сначала восстанови исходный урок и пропуск с отработкой.');const active=makeupLessonFor(source.groupLesson.id,lesson.studentId);if(active&&active.id!==lesson.id)throw new Error('Для этого пропуска уже назначена другая отработка.');}
+ const isMakeup=!group&&!!lesson.makeupFor,source=isMakeup?makeupSource(lesson):null;
+ const reopening=!!(isMakeup&&lesson.makeupRequestCleared&&source&&source.attendance.present===false&&!source.attendance.makeupRequested);
+ if(isMakeup){if(!source||source.groupLesson.status==='cancelled'||source.attendance.present!==false||(!source.attendance.makeupRequested&&!reopening))throw new Error('Сначала восстанови исходный урок и пропуск с отработкой.');const active=makeupLessonFor(source.groupLesson.id,lesson.studentId);if(active&&active.id!==lesson.id)throw new Error('Для этого пропуска уже назначена другая отработка.');}
  if((group?data.groupLessons:data.lessons).some(x=>x.id!==lesson.id&&(group?x.groupId===lesson.groupId:x.studentId===lesson.studentId)&&x.date===lesson.date&&x.time===lesson.time&&x.status!=='cancelled'))throw new Error('На это время уже есть другое занятие.');
+ if(reopening)source.attendance.makeupRequested=true;
  if(lesson.cancellation){lesson.cancellationHistory=lesson.cancellationHistory||[];lesson.cancellationHistory.push({...lesson.cancellation,resolved:'restored',resolvedAt:new Date().toISOString()});delete lesson.cancellation;}
- lesson.status=lesson.statusBeforeCancellation||'scheduled';delete lesson.statusBeforeCancellation;delete lesson.cancelledWithGroup;
+ lesson.status=lesson.statusBeforeCancellation||'scheduled';delete lesson.statusBeforeCancellation;delete lesson.cancelledWithGroup;delete lesson.makeupRequestCleared;
 }
-function cancellationDialog(lesson,group=false,onSaved=null){
- const form=deskEl('div','form-section group-editor cancellation-editor'),meta=cancellationFields(lesson.cancellation),outcome=groupSelect('Что дальше',[['none','Отмена без переноса'],['pending','Перенесём, дата пока неизвестна'],['move','Назначить новую дату сейчас']],lesson.cancellation?.followup||'none'),date=groupField('Новая дата','date',lesson.date),time=groupField('Новое время','time',lesson.time||''),when=deskEl('div','form-row-inline'),error=deskEl('p','tiny');error.setAttribute('role','alert');
+function cancellationDialog(lesson,group=false,onSaved=null,options={}){
+ const isMakeup=!group&&!!lesson.makeupFor,choices=isMakeup?[['none','Отменить совсем — без отработки'],['pending','Снять дату — отработка ещё нужна'],['move','Перенести на другую дату']]:[['none','Отмена без переноса'],['pending','Перенесём, дата пока неизвестна'],['move','Назначить новую дату сейчас']];
+ const form=deskEl('div','form-section group-editor cancellation-editor'),meta=cancellationFields(lesson.cancellation),outcome=groupSelect('Что дальше',choices,lesson.cancellation?.followup||'none'),date=groupField('Новая дата','date',lesson.date),time=groupField('Новое время','time',lesson.time||''),when=deskEl('div','form-row-inline'),error=deskEl('p','tiny');error.setAttribute('role','alert');
  when.append(date.wrap,time.wrap);const toggle=()=>{when.hidden=outcome.input.value!=='move';};outcome.input.onchange=toggle;toggle();
- form.append(deskEl('p','tiny',(group?'Отмена всей группы. ':'')+'Оплата сохраняется. Отменённый урок не списывает занятие из абонемента. Переносится этот же урок, без новой оплаты.'),meta.box,outcome.wrap,when,error);
- form.append(deskButton('Сохранить отмену / перенос',()=>{try{cancellationApply(lesson,group,meta.read(),outcome.input.value,date.input.value,time.input.value);save();if(onSaved)onSaved();}catch(e){error.textContent=e.message;}},'btn-main'));
- if(lesson.status==='cancelled')form.append(deskButton('Вернуть занятие',()=>{try{cancellationRestore(lesson,group);save();if(onSaved)onSaved();}catch(e){error.textContent=e.message;}},'btn-secondary'));
- deskModal((group?getGroup(lesson.groupId)?.name:getStudent(lesson.studentId)?.name)+' · отмена и перенос',form);
+ form.append(deskEl('p','tiny',isMakeup?'При окончательной отмене исходный пропуск станет «Без отработки». Если снять только дату, он останется в незакрытых вопросах. Оплата исходного урока сохраняется.':(group?'Отмена всей группы. ':'')+'Оплата сохраняется. Отменённый урок не списывает занятие из абонемента. Переносится этот же урок, без новой оплаты.'),meta.box,outcome.wrap,when,error);
+ const finish=()=>{if(options.beforeSave)options.beforeSave();save();if(onSaved)onSaved();};
+ form.append(deskButton(isMakeup?'Сохранить решение':'Сохранить отмену / перенос',()=>{try{if(options.validate&&!options.validate())return;cancellationApply(lesson,group,meta.read(),outcome.input.value,date.input.value,time.input.value);finish();}catch(e){error.textContent=e.message;}},'btn-main'));
+ if(lesson.status==='cancelled')form.append(deskButton(isMakeup?'Вернуть отработку':'Вернуть занятие',()=>{try{if(options.validate&&!options.validate())return;cancellationRestore(lesson,group);finish();}catch(e){error.textContent=e.message;}},'btn-secondary'));
+ deskModal((group?getGroup(lesson.groupId)?.name:getStudent(lesson.studentId)?.name)+' · '+(isMakeup?'отмена / перенос отработки':'отмена и перенос'),form);
+}
+function makeupCancelRequest(groupLessonId,studentId){
+ const g=data.groupLessons.find(x=>x.id===groupLessonId),a=g?.attendance?.find(x=>x.studentId===studentId);
+ if(!g||g.status==='cancelled'||!a||a.present!==false||!a.makeupRequested)return;
+ const active=makeupLessonFor(groupLessonId,studentId);
+ if(active){cancellationDialog(active,false);return;}
+ if(!confirm('Закрыть отработку? Исходный пропуск останется в истории как «Без отработки». Записанная оплата не изменится.'))return;
+ delete a.makeupRequested;
+ const old=data.lessons.filter(l=>l.makeupFor?.groupLessonId===groupLessonId&&l.studentId===studentId&&l.status==='cancelled'&&l.cancellation?.followup==='pending').sort((a,b)=>b.id-a.id);old.forEach((l,i)=>{l.cancellationHistory=l.cancellationHistory||[];l.cancellationHistory.push({...l.cancellation,resolved:'closed',resolvedAt:new Date().toISOString()});l.cancellation.followup='none';if(i===0)l.makeupRequestCleared=true;});save();
 }
 function cancellationInfo(lesson,group=false){
  const box=deskEl('aside','form-section cancellation-info');
- if(lesson.status==='cancelled'){const c=lesson.cancellation||{};box.append(deskEl('strong','','Занятие отменено'),deskEl('p','tiny',(cancelByLabels[c.by]||'Кто отменил: не указано')+' · '+(cancelReasonLabels[c.reason]||'Причина не указана')+(c.followup==='pending'?' · ожидает новой даты':'')),deskEl('p','tiny',c.note||''),deskButton('Изменить отмену / назначить дату',()=>cancellationDialog(lesson,group),'btn-chip'));}
+ if(lesson.status==='cancelled'){const c=lesson.cancellation||{},source=lesson.makeupFor?makeupSource(lesson):null;box.append(deskEl('strong','',lesson.makeupFor?(source?.attendance.makeupRequested?'Отработка отменена · нужна новая дата':'Отработка отменена окончательно'):'Занятие отменено'),deskEl('p','tiny',(cancelByLabels[c.by]||'Кто отменил: не указано')+' · '+(cancelReasonLabels[c.reason]||'Причина не указана')+(c.followup==='pending'?' · ожидает новой даты':'')),deskEl('p','tiny',c.note||''),deskButton('Изменить отмену / назначить дату',()=>cancellationDialog(lesson,group),'btn-chip'));}
  if(lesson.scheduleChanges?.length){const last=lesson.scheduleChanges.at(-1);box.append(deskEl('p','tiny','Перенос: '+last.date+' '+last.time+' → '+last.toDate+' '+last.toTime));}
  return box.childNodes.length?box:null;
 }
@@ -5495,10 +5564,10 @@ function cancellationEntries(month,student='all',groupFilter='all'){
  const add=(l,g)=>{
   if(!matches(l,g))return;
   if(l.cancelledWithGroup)return;
-  if(l.makeupFor&&l.status==='cancelled'){const source=makeupSource(l);if(source&&(source.groupLesson.status==='cancelled'||!source.attendance.makeupRequested))return;}
+  if(l.makeupFor&&l.status==='cancelled'){const source=makeupSource(l);if(source&&(source.groupLesson.status==='cancelled'||!source.attendance.makeupRequested)&&!l.cancellation)return;}
   const key=(g?'g:':'i:')+l.id,name=g?getGroup(l.groupId)?.name:getStudent(l.studentId)?.name,inMonth=l.date?.slice(0,7)===month;
   if(inMonth){slots.add(key);if(g?groupLessonStatus(l)==='done':l.status==='done')done.add(key);else if(l.status!=='cancelled')scheduled.add(key);
-   if(l.status==='cancelled'){cancelled.add(key);rows.push({kind:'cancel',key,date:l.date,time:l.time,lesson:l,group:g,name,details:l.cancellation||{},pending:l.cancellation?.followup==='pending'});}
+   if(l.status==='cancelled'){cancelled.add(key);rows.push({kind:'cancel',key,date:l.date,time:l.time,lesson:l,group:g,name,details:l.cancellation||{},pending:l.cancellation?.followup==='pending'&&(!l.makeupFor||!!makeupSource(l)?.attendance.makeupRequested&&!makeupLessonFor(l.makeupFor.groupLessonId,l.studentId))});}
    else if(g)(l.attendance||[]).filter(a=>a.present===false&&(student==='all'||String(a.studentId)===student)).forEach(a=>{const makeup=a.makeupRequested?makeupLessonFor(l.id,a.studentId):null;rows.push({kind:'absence',key:key+':'+a.studentId,date:l.date,time:l.time,lesson:l,group:true,name:(getStudent(a.studentId)?.name||'Ученик')+' · '+name,details:a.absenceDetails||{},attendance:a,makeup,pending:a.makeupRequested&&!makeup,completed:makeup?.status==='done'});});
   }
   (l.scheduleChanges||[]).filter(c=>c.date?.slice(0,7)===month).forEach(c=>{slots.add(key);rows.push({kind:'move',key:key+':'+c.id,date:c.date,time:c.time,lesson:l,group:g,name,details:c,toDate:c.toDate,toTime:c.toTime});});
@@ -5514,9 +5583,9 @@ function renderCancellations(main){
  function draw(){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month.input.value))return;cancellationMonth=month.input.value;cancellationStudent=student.input.value;cancellationGroup=group.input.value;cancellationType=type.input.value;const stats=cancellationEntries(cancellationMonth,cancellationStudent,cancellationGroup);summary.replaceChildren();[['Всего в расписании',stats.total],['Проведено',stats.done],['Запланировано / не отмечено',stats.scheduled],['Отменено уроков',stats.cancelled],['Пропуски детей',stats.absences],['Переносы',stats.moves],['Ожидают даты',stats.pending]].forEach(([title,n])=>{const card=deskEl('div','form-section');card.append(deskEl('strong','',String(n)),deskEl('div','',title));summary.append(card);});
   list.replaceChildren();const rows=stats.rows.filter(r=>cancellationRowMatchesType(r,type.input.value)&&(by.input.value==='all'||(r.details.by||'unknown')===by.input.value)&&(reason.input.value==='all'||(r.details.reason||'unknown')===reason.input.value));
   if(!rows.length)list.append(deskEl('div','empty-state','По этим фильтрам событий нет.'));
-  rows.forEach(r=>{const card=deskEl('article','form-section cancellation-row');card.append(deskEl('strong','',r.date+' · '+r.time+' · '+(r.name||'Ученик')),deskEl('div','',r.kind==='cancel'?(r.pending?'Урок отменён · ожидает переноса':'Урок отменён · без переноса'):r.kind==='move'?'Перенос на '+r.toDate+' · '+r.toTime:r.completed?'Пропуск · отработано':r.makeup?'Пропуск · отработка назначена: '+r.makeup.date+' '+r.makeup.time:r.pending?'Пропуск · ожидает отработки':'Пропуск без отработки'),deskEl('p','tiny',(cancelByLabels[r.details.by||'unknown'])+' · '+cancelReasonLabels[r.details.reason||'unknown']+(r.details.note?' · '+r.details.note:'')));
-   if(r.kind==='cancel'&&r.pending)card.append(deskButton('Назначить новую дату',()=>cancellationDialog(r.lesson,r.group),'btn-main'));
-   if(r.kind==='absence'&&r.attendance.makeupRequested&&!r.completed)card.append(deskButton(r.makeup?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(r.lesson.id,r.attendance.studentId),'btn-main'));
+  rows.forEach(r=>{const card=deskEl('article','form-section cancellation-row');card.append(deskEl('strong','',r.date+' · '+r.time+' · '+(r.name||'Ученик')),deskEl('div','',r.kind==='cancel'?(r.lesson.makeupFor?(r.pending?'Отработка отменена · ожидает новой даты':'Отработка отменена'):(r.pending?'Урок отменён · ожидает переноса':'Урок отменён · без переноса')):r.kind==='move'?'Перенос на '+r.toDate+' · '+r.toTime:r.completed?'Пропуск · отработано':r.makeup?'Пропуск · отработка назначена: '+r.makeup.date+' '+r.makeup.time:r.pending?'Пропуск · ожидает отработки':'Пропуск без отработки'),deskEl('p','tiny',(cancelByLabels[r.details.by||'unknown'])+' · '+cancelReasonLabels[r.details.reason||'unknown']+(r.details.note?' · '+r.details.note:'')));
+   if(r.kind==='cancel'&&r.pending)card.append(deskButton('Назначить новую дату',()=>r.lesson.makeupFor?makeupScheduleDialog(r.lesson.makeupFor.groupLessonId,r.lesson.studentId):cancellationDialog(r.lesson,r.group),'btn-main'));
+   if(r.kind==='absence'&&r.attendance.makeupRequested&&!r.completed)card.append(deskButton(r.makeup?'Перенести отработку':'Назначить отработку',()=>makeupScheduleDialog(r.lesson.id,r.attendance.studentId),'btn-main'),deskButton(r.makeup?'Отменить отработку':'Без отработки',()=>makeupCancelRequest(r.lesson.id,r.attendance.studentId),'btn-chip danger'));
    card.append(deskButton('Открыть занятие',()=>{if(r.group){currentGroupLessonId=r.lesson.id;currentView='groupLessonDetail';render();}else openLessonView(r.lesson.id);},'btn-chip'));list.append(card);
   });
  }
